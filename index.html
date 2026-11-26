@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Cabinet Vétérinaire Vetspace — Aïn Naâdja, Algiers</title>
+    <meta
+      name="description"
+      content="Cabinet vétérinaire Vetspace on Boulevard Ain Naadja, Gué de Constantine, Algiers. Preventive care, diagnostics, soft-tissue surgery, and orthopedic osteosynthesis. Call +213 797 53 31 62."
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8FAFB" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1412" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- OpenGraph & Social Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cabinet Vétérinaire Vetspace" />
+    <meta property="og:title" content="Cabinet Vétérinaire Vetspace — Aïn Naâdja, Algiers" />
+    <meta
+      property="og:description"
+      content="Veterinary medicine, diagnostic imaging, and orthopedic osteosynthesis on Boulevard Ain Naadja, Gué de Constantine, Algiers. Direct appointments: +213 797 53 31 62."
+    />
+    <meta property="og:locale" content="fr_DZ" />
+    <meta property="og:locale:alternate" content="ar_DZ" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cabinet Vétérinaire Vetspace — Aïn Naâdja, Algiers" />
+    <meta
+      name="twitter:description"
+      content="Preventive care, diagnostics, and orthopedic osteosynthesis on Boulevard Ain Naadja, Gué de Constantine, Algiers."
+    />
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data (Schema.org VeterinaryCare) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VeterinaryCare",
+        "name": "Cabinet vétérinaire Vetspace ain naâdja",
+        "description": "Veterinary clinic in Aïn Naâdja, Gué de Constantine, Algiers offering preventive medicine, diagnostic imaging, soft-tissue surgery, and orthopedic osteosynthesis.",
+        "telephone": "+213797533162",
+        "hasMap": "https://maps.app.goo.gl/dLkXs9qqGTWtWGVP6",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Boulevard Ain Naadja",
+          "addressLocality": "Gué de Constantine",
+          "postalCode": "16065",
+          "addressRegion": "Algiers",
+          "addressCountry": "DZ"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 36.7050526,
+          "longitude": 3.07654
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.8",
+          "bestRating": "5"
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Saturday", "Sunday", "Tuesday", "Wednesday", "Thursday"],
+            "opens": "10:00",
+            "closes": "19:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Friday"],
+            "opens": "14:30",
+            "closes": "19:00"
+          }
+        ],
+        "amenityFeature": [
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Wheelchair-accessible entrance",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Wheelchair-accessible car park",
+            "value": true
+          }
+        ]
+      }
+    </script>
+
+    <!-- Initial Theme & Device Language Hydration (Zero Flash) -->
+    <script>
+      (function () {
+        try {
+          var storedTheme = localStorage.getItem('vetspace-theme');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+
+          var params = new URLSearchParams(window.location.search);
+          var queryLang = (params.get('lang') || '').toLowerCase();
+          var storedLang = (localStorage.getItem('vetspace-lang') || '').toLowerCase();
+          var navLangs = navigator.languages && navigator.languages.length
+            ? navigator.languages
+            : [navigator.language || 'en'];
+          var resolved =
+            queryLang === 'ar' || queryLang === 'fr' || queryLang === 'en'
+              ? queryLang
+              : storedLang === 'ar' || storedLang === 'fr' || storedLang === 'en'
+                ? storedLang
+                : null;
+          if (!resolved) {
+            for (var i = 0; i < navLangs.length; i++) {
+              var base = String(navLangs[i] || '').toLowerCase().split('-')[0];
+              if (base === 'ar' || base === 'fr' || base === 'en') {
+                resolved = base;
+                break;
+              }
+            }
+          }
+          if (resolved) {
+            document.documentElement.lang = resolved;
+            document.documentElement.dir = resolved === 'ar' ? 'rtl' : 'ltr';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F8FAFB] text-[#11221F] antialiased transition-colors duration-200 selection:bg-[#0F5C4D]/15 selection:text-[#0B463B] dark:bg-[#0B1412] dark:text-[#EEF5F3] dark:selection:bg-[#2EA58E]/25 dark:selection:text-[#A9E5D8]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

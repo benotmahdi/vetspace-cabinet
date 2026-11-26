@@ -1,0 +1,6 @@
+{
+  "name": "Cabinet Vétérinaire Vetspace — Aïn Naâdja",
+  "description": "Presentational website for Cabinet vétérinaire Vetspace in Aïn Naâdja, Gué de Constantine, Algiers — veterinary consultations, diagnostics, and orthopedic osteosynthesis surgery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

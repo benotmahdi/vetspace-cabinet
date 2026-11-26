@@ -1,0 +1,17 @@
+{
+  "name": "Cabinet Vétérinaire Vetspace — Aïn Naâdja",
+  "short_name": "Vetspace",
+  "description": "Cabinet vétérinaire Vetspace on Boulevard Ain Naadja, Gué de Constantine, Algiers. Preventive care, diagnostics, and orthopedic osteosynthesis surgery.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFB",
+  "theme_color": "#0F5C4D",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -73,8 +73,53 @@ export function AdminCommissions({ branchId }) {
         </button>
       </div>
 
-      {/* Vet Commission Balances Table */}
-      <div className="vs-card overflow-x-auto">
+      {/* Mobile Vet Commission Cards */}
+      <div className="md:hidden space-y-3">
+        {summaries.length === 0 ? (
+          <div className="vs-card p-8 text-center text-xs text-slate-400">{t('noData')}</div>
+        ) : (
+          summaries.map((s) => (
+            <div key={s.vet.id} className="vs-card p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-bold text-sm text-slate-900">{s.vet.fullName}</p>
+                  <p className="text-xs text-slate-400">@{s.vet.username} • {s.vet.defaultCommissionPct}%</p>
+                </div>
+                <span className="text-base font-extrabold text-vet-900 tabular-nums">{formatDzd(s.balanceDueDzd, lang)}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-3">
+                <div>
+                  <p className="text-slate-400">{t('earned')}</p>
+                  <p className="font-bold text-amber-700 tabular-nums">{formatDzd(s.earnedCommissionDzd, lang)}</p>
+                </div>
+                <div>
+                  <p className="text-slate-400">{t('paidOut')}</p>
+                  <p className="font-bold text-emerald-700 tabular-nums">{formatDzd(s.lifetimePaidDzd, lang)}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={s.balanceDueDzd <= 0}
+                onClick={() => {
+                  setPayoutVet(s);
+                  setPayoutForm({
+                    amountDzd: String(s.balanceDueDzd),
+                    periodLabel: new Date().toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'en' ? 'en-GB' : 'fr-FR', { month: 'short', year: 'numeric' }),
+                    method: 'cash',
+                    note: ''
+                  });
+                }}
+                className="vs-btn-primary w-full py-2.5 text-xs"
+              >
+                <Banknote className="w-4 h-4" /> {t('recordPayout')}
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Vet Commission Balances Table */}
+      <div className="hidden md:block vs-card overflow-x-auto">
         <table className="w-full text-xs">
           <thead className="bg-slate-50 border-b border-hairline text-slate-500">
             <tr>

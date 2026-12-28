@@ -7,7 +7,7 @@ import { isStandalonePwa } from '../../utils/pwa.js';
 
 /**
  * Clean first-run setup screen when running standalone with zero test data.
- * Creates the real main branch and real Admin account — no demo data created.
+ * Mobile-first spacious layout for Android & iPhone (no horizontal crowding, 16px inputs).
  */
 export function SetupPage({ onComplete, onOpenInstall }) {
   const { lang, setLang, t, actions } = useApp();
@@ -92,15 +92,15 @@ export function SetupPage({ onComplete, onOpenInstall }) {
 
   return (
     <div className="min-h-dvh bg-canvas flex flex-col">
-      <header className="px-5 py-4 flex items-center justify-between max-w-6xl w-full mx-auto">
-        <div className="flex items-center gap-2.5">
-          <BrandMark size={34} />
-          <div>
-            <p className="font-bold text-slate-900 text-sm tracking-tight">{t('appName')}</p>
-            <p className="text-[11px] text-slate-500">{t('tagline')}</p>
+      <header className="px-4 sm:px-6 py-4 pt-safe flex items-center justify-between gap-3 max-w-6xl w-full mx-auto">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <BrandMark size={34} className="shrink-0" />
+          <div className="min-w-0">
+            <p className="font-bold text-slate-900 text-sm tracking-tight truncate">{t('appName')}</p>
+            <p className="text-[11px] text-slate-500 hidden sm:block truncate">{t('tagline')}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center bg-white rounded-xl p-0.5 border border-hairline shadow-card">
             {LANGUAGES.map((l) => (
               <button
@@ -108,7 +108,7 @@ export function SetupPage({ onComplete, onOpenInstall }) {
                 type="button"
                 aria-pressed={lang === l.code}
                 onClick={() => setLang(l.code)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors min-h-[34px] ${
                   lang === l.code ? 'bg-vet-700 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
@@ -117,28 +117,35 @@ export function SetupPage({ onComplete, onOpenInstall }) {
             ))}
           </div>
           {!standalone && (
-            <button type="button" onClick={onOpenInstall} className="vs-btn-secondary py-2 px-3 text-xs">
-              <Download className="w-3.5 h-3.5 text-vet-700" />
+            <button
+              type="button"
+              onClick={onOpenInstall}
+              className="vs-btn-secondary py-2 px-3 min-h-[38px] text-xs"
+              aria-label={t('installApp')}
+            >
+              <Download className="w-4 h-4 text-vet-700" />
               <span className="hidden sm:inline">{t('installApp')}</span>
             </button>
           )}
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-8">
-        <div className="vs-card w-full max-w-lg p-7 sm:p-8 shadow-soft space-y-6">
-          <div className="text-center space-y-2">
-            <BrandMark size={54} className="mx-auto rounded-2xl shadow-sm" />
-            <span className="vs-badge bg-vet-50 text-vet-800 border border-vet-100 mx-auto">
-              <ShieldCheck className="w-3.5 h-3.5" /> Clean Production Start
-            </span>
+      <main className="flex-1 flex items-start sm:items-center justify-center px-4 py-6 sm:py-10 pb-safe">
+        <div className="vs-card w-full max-w-lg p-6 sm:p-9 shadow-soft space-y-6">
+          <div className="text-center space-y-2.5">
+            <BrandMark size={56} className="mx-auto rounded-2xl shadow-sm" />
+            <div>
+              <span className="vs-badge bg-vet-50 text-vet-800 border border-vet-100">
+                <ShieldCheck className="w-3.5 h-3.5" /> Clean Production Start
+              </span>
+            </div>
             <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">{labels.heading}</h1>
             <p className="text-sm text-slate-500 leading-relaxed">{labels.desc}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="sm:col-span-2 grid grid-cols-3 gap-3">
-              <div className="col-span-2">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-2">
                 <label className="vs-label">{labels.branchLabel} *</label>
                 <input
                   className="vs-input"
@@ -146,7 +153,6 @@ export function SetupPage({ onComplete, onOpenInstall }) {
                   onChange={(e) => setBranchName(e.target.value)}
                   placeholder={labels.branchPlaceholder}
                   required
-                  autoFocus
                 />
               </div>
               <div>
@@ -161,7 +167,7 @@ export function SetupPage({ onComplete, onOpenInstall }) {
               </div>
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
               <label className="vs-label">{labels.adminLabel} *</label>
               <input
                 className="vs-input"
@@ -172,49 +178,52 @@ export function SetupPage({ onComplete, onOpenInstall }) {
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
               <label className="vs-label">{t('username')} *</label>
               <input
                 className="vs-input font-mono"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 autoComplete="username"
+                autoCapitalize="none"
                 required
               />
             </div>
 
-            <div>
-              <label className="vs-label">{t('password')} *</label>
-              <input
-                type="password"
-                minLength={6}
-                className="vs-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-              />
-            </div>
-            <div>
-              <label className="vs-label">{labels.confirmLabel} *</label>
-              <input
-                type="password"
-                minLength={6}
-                className="vs-input"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="vs-label">{t('password')} *</label>
+                <input
+                  type="password"
+                  minLength={6}
+                  className="vs-input"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+              </div>
+              <div>
+                <label className="vs-label">{labels.confirmLabel} *</label>
+                <input
+                  type="password"
+                  minLength={6}
+                  className="vs-input"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+              </div>
             </div>
 
             {error && (
-              <p className="sm:col-span-2 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+              <p className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 leading-relaxed">
                 {error}
               </p>
             )}
 
-            <button type="submit" disabled={busy} className="sm:col-span-2 vs-btn-primary w-full py-3 mt-1">
+            <button type="submit" disabled={busy} className="vs-btn-primary w-full min-h-[48px] text-sm mt-2">
               <span>{labels.submit}</span>
               <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </button>

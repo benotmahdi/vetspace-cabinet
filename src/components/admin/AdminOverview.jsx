@@ -218,9 +218,9 @@ export function AdminOverview({ branchId, onNavigateTab }) {
 
   return (
     <div className="space-y-4">
-      {/* Filter Bar */}
-      <div className="vs-card p-3.5 flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1 bg-slate-100 rounded-xl p-1 flex-wrap">
+      {/* Filter Bar — horizontal scroll on phones instead of cramped stacked wrapping */}
+      <div className="vs-card p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+        <div className="flex items-center gap-1 bg-slate-100 rounded-xl p-1 overflow-x-auto flex-nowrap scrollbar-hide">
           {[
             { id: 'today', label: t('today') },
             { id: '7d', label: t('days7') },
@@ -233,7 +233,7 @@ export function AdminOverview({ branchId, onNavigateTab }) {
               key={p.id}
               type="button"
               onClick={() => setDatePreset(p.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`shrink-0 px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                 datePreset === p.id ? 'bg-white text-vet-800 shadow-sm' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -243,22 +243,20 @@ export function AdminOverview({ branchId, onNavigateTab }) {
         </div>
 
         {datePreset === 'custom' && (
-          <div className="flex items-center gap-2 text-xs">
-            <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            <input type="date" className="vs-input py-1.5 text-xs w-auto" value={customStart} onChange={(e) => setCustomStart(e.target.value)} />
-            <span>→</span>
-            <input type="date" className="vs-input py-1.5 text-xs w-auto" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} />
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 text-xs">
+            <input type="date" className="vs-input py-2 text-xs" value={customStart} onChange={(e) => setCustomStart(e.target.value)} />
+            <input type="date" className="vs-input py-2 text-xs" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} />
           </div>
         )}
 
-        <div className="flex items-center gap-2 ms-auto flex-wrap">
-          <select className="vs-input py-1.5 text-xs w-auto" value={vetFilter} onChange={(e) => setVetFilter(e.target.value)}>
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 lg:ms-auto">
+          <select className="vs-input py-2 text-xs" value={vetFilter} onChange={(e) => setVetFilter(e.target.value)}>
             <option value="all">{t('allVets')}</option>
             {vets.map((v) => (
               <option key={v.id} value={v.id}>{v.fullName}</option>
             ))}
           </select>
-          <select className="vs-input py-1.5 text-xs w-auto" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+          <select className="vs-input py-2 text-xs" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
             <option value="all">{t('allCategories')}</option>
             {allCategories.map((c) => (
               <option key={c} value={c}>{c}</option>

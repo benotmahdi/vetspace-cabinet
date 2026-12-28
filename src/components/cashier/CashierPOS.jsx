@@ -315,25 +315,25 @@ export function CashierPOS({ onOpenInstall }) {
       </div>
 
       {/* Totals & Payment */}
-      <div className="p-4 border-t border-hairline bg-slate-50/70 space-y-3">
-        <div className="grid grid-cols-2 gap-2">
+      <div className="p-4 sm:p-5 border-t border-hairline bg-slate-50/70 space-y-3.5 pb-safe">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
           <div>
-            <label className="text-[10px] font-semibold text-slate-500 block mb-1">{t('discount')}</label>
+            <label className="vs-label mb-1">{t('discount')}</label>
             <input
               type="number"
               min="0"
-              className="vs-input py-1.5 text-xs tabular-nums"
+              className="vs-input py-2.5 sm:py-1.5 tabular-nums"
               value={discountDzd}
               onChange={(e) => setDiscountDzd(e.target.value)}
               placeholder="0"
             />
           </div>
           <div>
-            <label className="text-[10px] font-semibold text-slate-500 block mb-1">{t('amountPaid')}</label>
+            <label className="vs-label mb-1">{t('amountPaid')}</label>
             <input
               type="number"
               min="0"
-              className="vs-input py-1.5 text-xs tabular-nums"
+              className="vs-input py-2.5 sm:py-1.5 tabular-nums"
               value={paidInput}
               onChange={(e) => setPaidInput(e.target.value)}
               placeholder={paymentMethod === 'credit' ? '0' : String(totals.netTotalDzd)}
@@ -341,7 +341,7 @@ export function CashierPOS({ onOpenInstall }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[
             { id: 'cash', icon: Banknote, label: t('method_cash') },
             { id: 'card', icon: CreditCard, label: 'CIB' },
@@ -355,11 +355,11 @@ export function CashierPOS({ onOpenInstall }) {
                 key={m.id}
                 type="button"
                 onClick={() => setPaymentMethod(m.id)}
-                className={`flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl border text-[10px] font-semibold transition-all ${
+                className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border text-xs sm:text-[10px] font-semibold min-h-[48px] transition-all ${
                   active ? 'bg-vet-700 text-white border-vet-700' : 'bg-white text-slate-600 border-hairline hover:bg-slate-50'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 <span className="truncate max-w-full">{m.label}</span>
               </button>
             );
@@ -441,9 +441,9 @@ export function CashierPOS({ onOpenInstall }) {
                           ))}
                         </div>
                       </div>
-                      <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                      <div className="flex flex-col sm:items-end gap-2.5 shrink-0 w-full sm:w-auto">
                         <p className="text-xl font-extrabold text-slate-900 tabular-nums">{formatDzd(enc.totalDzd, lang)}</p>
-                        <div className="flex gap-2">
+                        <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
                           <button type="button" onClick={() => loadEncounterIntoCart(enc)} className="vs-btn-secondary py-2 px-3 text-xs">
                             {t('loadIntoCart')}
                           </button>
@@ -487,7 +487,7 @@ export function CashierPOS({ onOpenInstall }) {
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 min-[440px]:grid-cols-2 md:grid-cols-3 gap-3.5">
                 {filteredProducts.map((prod) => {
                   const targetBranch = effectiveBranch === 'all' ? state.branches[0]?.id : effectiveBranch;
                   const stock = getBranchStock(state.branchStock, prod.id, targetBranch);
@@ -615,8 +615,8 @@ export function CashierPOS({ onOpenInstall }) {
         </div>
       </div>
 
-      {/* Mobile Floating Cart Trigger */}
-      <div className="xl:hidden fixed bottom-[72px] inset-x-4 z-20 flex justify-end pointer-events-none">
+      {/* Mobile Floating Cart Trigger — positioned cleanly above bottom nav */}
+      <div className="xl:hidden fixed bottom-[86px] inset-x-4 z-20 flex justify-end pointer-events-none">
         {cart.length > 0 && (
           <button
             type="button"

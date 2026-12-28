@@ -28,15 +28,15 @@ export function LoginPage({ onSuccess, onOpenInstall }) {
 
   return (
     <div className="min-h-dvh bg-canvas flex flex-col">
-      <header className="px-5 py-4 flex items-center justify-between max-w-6xl w-full mx-auto">
-        <div className="flex items-center gap-2.5">
-          <BrandMark size={34} />
-          <div>
-            <p className="font-bold text-slate-900 text-sm tracking-tight">{t('appName')}</p>
-            <p className="text-[11px] text-slate-500">{t('tagline')}</p>
+      <header className="px-4 sm:px-6 py-4 pt-safe flex items-center justify-between gap-3 max-w-6xl w-full mx-auto">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <BrandMark size={34} className="shrink-0" />
+          <div className="min-w-0">
+            <p className="font-bold text-slate-900 text-sm tracking-tight truncate">{t('appName')}</p>
+            <p className="text-[11px] text-slate-500 hidden sm:block truncate">{t('tagline')}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center bg-white rounded-xl p-0.5 border border-hairline shadow-card">
             {LANGUAGES.map((l) => (
               <button
@@ -44,7 +44,7 @@ export function LoginPage({ onSuccess, onOpenInstall }) {
                 type="button"
                 aria-pressed={lang === l.code}
                 onClick={() => setLang(l.code)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors min-h-[34px] ${
                   lang === l.code ? 'bg-vet-700 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
@@ -53,24 +53,29 @@ export function LoginPage({ onSuccess, onOpenInstall }) {
             ))}
           </div>
           {!standalone && (
-            <button type="button" onClick={onOpenInstall} className="vs-btn-secondary py-2 px-3 text-xs">
-              <Download className="w-3.5 h-3.5 text-vet-700" />
+            <button
+              type="button"
+              onClick={onOpenInstall}
+              className="vs-btn-secondary py-2 px-3 min-h-[38px] text-xs"
+              aria-label={t('installApp')}
+            >
+              <Download className="w-4 h-4 text-vet-700" />
               <span className="hidden sm:inline">{t('installApp')}</span>
             </button>
           )}
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-8">
-        <div className="w-full max-w-md space-y-5">
-          <div className="vs-card p-7 sm:p-8 shadow-soft">
-            <div className="flex flex-col items-center text-center mb-6">
-              <BrandMark size={56} className="mb-4 shadow-sm rounded-2xl" />
+      <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12 pb-safe">
+        <div className="w-full max-w-md space-y-6">
+          <div className="vs-card p-6 sm:p-9 shadow-soft">
+            <div className="flex flex-col items-center text-center mb-8">
+              <BrandMark size={60} className="mb-4 shadow-sm rounded-2xl" />
               <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">{t('appName')}</h1>
-              <p className="text-sm text-slate-500 mt-1.5 leading-relaxed max-w-xs">{t('subtitle')}</p>
+              <p className="text-sm text-slate-500 mt-2 leading-relaxed max-w-xs">{t('subtitle')}</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label className="vs-label">{t('username')}</label>
                 <input
@@ -79,8 +84,8 @@ export function LoginPage({ onSuccess, onOpenInstall }) {
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="admin"
                   autoComplete="username"
+                  autoCapitalize="none"
                   required
-                  autoFocus
                 />
               </div>
               <div>
@@ -97,12 +102,12 @@ export function LoginPage({ onSuccess, onOpenInstall }) {
               </div>
 
               {error && (
-                <p className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+                <p className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 leading-relaxed">
                   {error}
                 </p>
               )}
 
-              <button type="submit" disabled={busy} className="vs-btn-primary w-full py-3">
+              <button type="submit" disabled={busy} className="vs-btn-primary w-full min-h-[48px] text-sm mt-2">
                 <span>{t('signIn')}</span>
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </button>

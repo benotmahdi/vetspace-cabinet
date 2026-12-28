@@ -243,8 +243,8 @@ export function VetWorkspace({ onOpenInstall }) {
     >
       {/* TAB 1: NEW ENCOUNTER */}
       {activeTab === 'new' && (
-        <div className="space-y-4 pb-24">
-          <div className="vs-card p-4 sm:p-5 bg-gradient-to-br from-white to-vet-50/40">
+        <div className="space-y-5 pb-28 lg:pb-24">
+          <div className="vs-card p-5 sm:p-6 bg-gradient-to-br from-white to-vet-50/40">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-base font-bold text-slate-900">{t('newEncounter')}</h2>
@@ -332,10 +332,10 @@ export function VetWorkspace({ onOpenInstall }) {
             )}
           </div>
 
-          {/* Clinical Notes & Vitals (compact, optional) */}
-          <div className="vs-card p-4 sm:p-5">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="col-span-2">
+          {/* Clinical Notes & Vitals (comfortable single/double column on phones) */}
+          <div className="vs-card p-5 sm:p-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="sm:col-span-2">
                 <label className="vs-label">{t('chiefComplaint')}</label>
                 <input
                   className="vs-input"
@@ -352,7 +352,7 @@ export function VetWorkspace({ onOpenInstall }) {
                 <label className="vs-label">{t('tempC')}</label>
                 <input type="number" step="0.1" className="vs-input tabular-nums" value={tempC} onChange={(e) => setTempC(e.target.value)} placeholder="38.5" />
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <label className="vs-label">{t('diagnosis')}</label>
                 <input className="vs-input" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} />
               </div>
@@ -434,13 +434,13 @@ export function VetWorkspace({ onOpenInstall }) {
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             {sel && (
-                              <div className="flex items-center gap-1 bg-white border border-vet-200 rounded-lg p-0.5" onClick={(e) => e.stopPropagation()}>
-                                <button type="button" onClick={() => adjustItemQty(srv.id, -1)} className="p-1 hover:bg-slate-100 rounded">
-                                  <Minus className="w-3 h-3" />
+                              <div className="flex items-center gap-1 bg-white border border-vet-200 rounded-xl p-1" onClick={(e) => e.stopPropagation()}>
+                                <button type="button" onClick={() => adjustItemQty(srv.id, -1)} className="w-8 h-8 flex items-center justify-center hover:bg-slate-100 rounded-lg">
+                                  <Minus className="w-3.5 h-3.5" />
                                 </button>
-                                <span className="text-xs font-bold w-5 text-center tabular-nums">{sel.qty}</span>
-                                <button type="button" onClick={() => adjustItemQty(srv.id, 1)} className="p-1 hover:bg-slate-100 rounded">
-                                  <Plus className="w-3 h-3" />
+                                <span className="text-sm font-bold w-6 text-center tabular-nums">{sel.qty}</span>
+                                <button type="button" onClick={() => adjustItemQty(srv.id, 1)} className="w-8 h-8 flex items-center justify-center hover:bg-slate-100 rounded-lg">
+                                  <Plus className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             )}
@@ -520,8 +520,8 @@ export function VetWorkspace({ onOpenInstall }) {
             )}
           </div>
 
-          {/* Sticky Bottom Checkout Action Bar */}
-          <div className="fixed lg:sticky bottom-[64px] lg:bottom-4 inset-x-3 lg:inset-x-auto z-20 vs-card p-3.5 sm:px-5 shadow-pop border-vet-200 flex items-center justify-between gap-3 bg-white/95 backdrop-blur">
+          {/* Sticky Bottom Checkout Action Bar — clear spacing above taller phone bottom nav */}
+          <div className="fixed lg:sticky bottom-[82px] lg:bottom-4 inset-x-3 lg:inset-x-auto z-20 vs-card p-4 sm:px-5 shadow-pop border-vet-200 flex items-center justify-between gap-3 bg-white/95 backdrop-blur">
             <div className="min-w-0 flex items-center gap-4">
               <div>
                 <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{t('netTotal')} ({liveSummary.count})</p>
@@ -762,7 +762,7 @@ export function VetWorkspace({ onOpenInstall }) {
             ))}
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div className="vs-card p-4">
               <p className="text-xs text-slate-500 font-medium">{t('grossServices')}</p>
               <p className="text-xl font-extrabold text-slate-900 mt-1 tabular-nums">{formatDzd(commSummary.grossServicesDzd, lang)}</p>

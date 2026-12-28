@@ -76,7 +76,45 @@ export function AdminSales({ branchId }) {
         </button>
       </div>
 
-      <div className="vs-card overflow-x-auto">
+      {/* Mobile Sales Cards */}
+      <div className="md:hidden space-y-3">
+        {rows.length === 0 ? (
+          <div className="vs-card p-8 text-center text-xs text-slate-400">{t('noData')}</div>
+        ) : (
+          rows.map((s) => {
+            const owner = s.ownerId ? state.owners.find((o) => o.id === s.ownerId) : null;
+            return (
+              <div key={s.id} className={`vs-card p-4 space-y-3 ${s.status === 'cancelled' ? 'opacity-50' : ''}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-sm text-slate-900">{owner?.fullName || t('walkInClient')}</p>
+                    <p className="text-[11px] font-mono text-slate-400">{s.code} • {formatDateTime(s.createdAt, lang)}</p>
+                  </div>
+                  <span className={`vs-badge ${s.status === 'cancelled' ? 'bg-slate-100 text-slate-500' : s.dueDzd > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                    {s.status === 'cancelled' ? t('status_cancelled') : t(`status_${s.paymentStatus}`)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-extrabold text-slate-900 tabular-nums">{formatDzd(s.netTotalDzd, lang)}</span>
+                  {s.dueDzd > 0 && <span className="text-xs font-bold text-rose-600 tabular-nums">{t('remaining')}: {formatDzd(s.dueDzd, lang)}</span>}
+                </div>
+                <div className="flex gap-2 pt-2 border-t border-hairline">
+                  {s.status !== 'cancelled' && s.dueDzd > 0 && (
+                    <button type="button" onClick={() => { setDebtSale(s); setDebtAmount(String(s.dueDzd)); }} className="vs-btn-primary flex-1 py-2 text-xs">
+                      {t('collectPayment')}
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setReceiptSale(s)} className="vs-btn-secondary flex-1 py-2 text-xs">
+                    <Printer className="w-3.5 h-3.5" /> {t('print')}
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      <div className="hidden md:block vs-card overflow-x-auto">
         <table className="w-full text-xs">
           <thead className="bg-slate-50 border-b border-hairline text-slate-500">
             <tr>
@@ -251,7 +289,34 @@ export function AdminQueue({ branchId }) {
   const { state, t, lang, actions } = useApp();
   const rows = state.appointments.filter((a) => branchId === 'all' || a.branchId === branchId);
   return (
-    <div className="vs-card overflow-x-auto">
+    <>
+      <div className="md:hidden space-y-3">
+        {rows.length === 0 ? (
+          <div className="vs-card p-8 text-center text-xs text-slate-400">{t('noData')}</div>
+        ) : (
+          rows.map((a) => (
+            <div key={a.id} className="vs-card p-4 space-y-3">
+              <div>
+                <p className="font-bold text-sm text-slate-900">{state.pets.find((p) => p.id === a.petId)?.name || '—'}</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {state.owners.find((o) => o.id === a.ownerId)?.fullName || '—'} • {formatDate(a.scheduledAt, lang)}
+                </p>
+                {a.reason && <p className="text-xs text-slate-700 mt-1">{a.reason}</p>}
+              </div>
+              <select
+                className="vs-input"
+                value={a.status}
+                onChange={(e) => actions.updateAppointmentStatus(a.id, e.target.value)}
+              >
+                {['waiting', 'scheduled', 'in_progress', 'done', 'cancelled'].map((st) => (
+                  <option key={st} value={st}>{t(`status_${st}`)}</option>
+                ))}
+              </select>
+            </div>
+          ))
+        )}
+      </div>
+      <div className="hidden md:block vs-card overflow-x-auto">
       <table className="w-full text-xs">
         <thead className="bg-slate-50 border-b border-hairline text-slate-500">
           <tr>
@@ -289,7 +354,8 @@ export function AdminQueue({ branchId }) {
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }
 

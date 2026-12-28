@@ -98,7 +98,7 @@ export function ThemeSwitcher({ mode, onChange, lang = 'fr', fullWidth = false }
 export function SegmentedToggle({ options = [], value, onChange, size = 'md', fullWidth = false }) {
   return (
     <div
-      className={`flex items-center gap-1 bg-subtle border border-hairline rounded-xl p-1 overflow-x-auto flex-nowrap scrollbar-hide ${
+      className={`flex items-center gap-1 bg-subtle border border-hairline rounded-xl p-1 overflow-x-auto flex-nowrap scrollbar-hide shrink-0 ${
         fullWidth ? 'w-full' : 'w-fit max-w-full'
       }`}
     >

@@ -136,7 +136,7 @@ export function AdminCatalog({ branchId }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 flex-wrap">
         <SegmentedToggle
           value={subTab}
           onChange={(val) => {

@@ -21,21 +21,20 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'max-w-lg', c
       }}
     >
       <div
-        className={`w-full ${maxWidth} bg-white rounded-t-3xl sm:rounded-2xl shadow-pop border border-hairline flex flex-col max-h-[92dvh] overflow-hidden`}
+        className={`w-full ${maxWidth} bg-surface rounded-t-3xl sm:rounded-2xl shadow-pop border border-hairline flex flex-col max-h-[92dvh] overflow-hidden`}
       >
-        {/* Subtle drag handle for phone bottom-sheet affordance */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
-          <span className="w-10 h-1 rounded-full bg-slate-200" />
+          <span className="w-10 h-1 rounded-full bg-hairline" />
         </div>
         <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-hairline shrink-0">
           <div className="min-w-0">
-            <h3 className="text-base font-bold text-slate-900 leading-snug">{title}</h3>
-            {subtitle && <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{subtitle}</p>}
+            <h3 className="text-base font-bold text-ink leading-snug">{title}</h3>
+            {subtitle && <p className="text-xs text-soft mt-0.5 leading-relaxed">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 -me-1 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center"
+            className="p-2 -me-1 rounded-xl text-soft hover:text-ink hover:bg-subtle transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -43,7 +42,7 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'max-w-lg', c
         </div>
         <div className="p-5 sm:p-6 overflow-y-auto scrollbar-thin flex-1">{children}</div>
         {footer && (
-          <div className="px-5 py-4 border-t border-hairline bg-slate-50/70 flex flex-wrap items-center justify-end gap-2.5 shrink-0 pb-safe">
+          <div className="px-5 py-4 border-t border-hairline bg-subtle/70 flex flex-wrap items-center justify-end gap-2.5 shrink-0 pb-safe">
             {footer}
           </div>
         )}

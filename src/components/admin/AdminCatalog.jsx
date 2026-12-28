@@ -11,6 +11,12 @@ import {
   Stethoscope
 } from 'lucide-react';
 import { Modal } from '../shared/Modal.jsx';
+import {
+  CategorySelector,
+  SegmentedToggle,
+  ToggleSwitch,
+  UnitSelector
+} from '../shared/Selectors.jsx';
 import { useApp } from '../../data/store.jsx';
 import {
   downloadCsv,
@@ -45,6 +51,7 @@ export function AdminCatalog({ branchId }) {
   const { state, t, lang, actions, notifyToast } = useApp();
   const [subTab, setSubTab] = useState('products'); // 'products' | 'services' | 'movements'
   const [filterMode, setFilterMode] = useState('all'); // 'all' | 'low' | 'expiring'
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [editorOpen, setEditorOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -53,11 +60,17 @@ export function AdminCatalog({ branchId }) {
   const [transferItem, setTransferItem] = useState(null);
   const [transferForm, setTransferForm] = useState({ fromBranchId: '', toBranchId: '', qty: '', note: '' });
 
+  const activeTypeCategories = useMemo(() => {
+    const targetType = subTab === 'services' ? 'service' : 'product';
+    return Array.from(new Set(state.catalog.filter((c) => c.type === targetType).map((c) => c.category))).filter(Boolean);
+  }, [state.catalog, subTab]);
+
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return state.catalog.filter((c) => {
       if (subTab === 'products' && c.type !== 'product') return false;
       if (subTab === 'services' && c.type !== 'service') return false;
+      if (categoryFilter !== 'all' && c.category !== categoryFilter) return false;
       if (q && !getItemName(c, lang).toLowerCase().includes(q) && !c.category.toLowerCase().includes(q) && !(c.sku || '').toLowerCase().includes(q)) {
         return false;
       }
@@ -69,7 +82,7 @@ export function AdminCatalog({ branchId }) {
       }
       return true;
     });
-  }, [state.catalog, state.branchStock, subTab, search, filterMode, branchId, lang]);
+  }, [state.catalog, state.branchStock, subTab, search, filterMode, categoryFilter, branchId, lang]);
 
   const openNew = (type) => {
     setForm({
@@ -124,27 +137,18 @@ export function AdminCatalog({ branchId }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 bg-slate-100 rounded-xl p-1 overflow-x-auto flex-nowrap scrollbar-hide">
-          {[
-            { id: 'products', label: t('products'), icon: Package },
-            { id: 'services', label: t('services'), icon: Stethoscope },
-            { id: 'movements', label: t('stockMovements'), icon: RefreshCw }
-          ].map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSubTab(tab.id)}
-                className={`shrink-0 px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap ${
-                  subTab === tab.id ? 'bg-white text-vet-800 shadow-sm' : 'text-slate-500'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" /> {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedToggle
+          value={subTab}
+          onChange={(val) => {
+            setSubTab(val);
+            setCategoryFilter('all');
+          }}
+          options={[
+            { value: 'products', label: t('products'), icon: Package, count: state.catalog.filter((c) => c.type === 'product').length },
+            { value: 'services', label: t('services'), icon: Stethoscope, count: state.catalog.filter((c) => c.type === 'service').length },
+            { value: 'movements', label: t('stockMovements'), icon: RefreshCw }
+          ]}
+        />
 
         <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
           <button type="button" onClick={exportCatalog} className="vs-btn-secondary py-2 px-3 text-xs whitespace-nowrap col-span-2 sm:col-span-1">
@@ -160,27 +164,42 @@ export function AdminCatalog({ branchId }) {
       </div>
 
       {subTab !== 'movements' && (
-        <div className="flex flex-col sm:flex-row gap-2">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute top-3 start-3.5" />
-            <input className="vs-input ps-10" placeholder={t('search')} value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="space-y-2.5">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-soft absolute top-1/2 -translate-y-1/2 start-3.5" />
+              <input className="vs-input ps-10" placeholder={t('search')} value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+            {subTab === 'products' && (
+              <SegmentedToggle
+                size="sm"
+                value={filterMode}
+                onChange={setFilterMode}
+                options={[
+                  { value: 'all', label: t('allItems') },
+                  { value: 'low', label: t('lowStock') },
+                  { value: 'expiring', label: t('expiringSoon') }
+                ]}
+              />
+            )}
           </div>
-          {subTab === 'products' && (
-            <div className="flex gap-1.5">
-              {[
-                { id: 'all', label: t('allItems') },
-                { id: 'low', label: t('lowStock') },
-                { id: 'expiring', label: t('expiringSoon') }
-              ].map((f) => (
+          {activeTypeCategories.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto flex-nowrap scrollbar-hide pb-0.5">
+              <button
+                type="button"
+                onClick={() => setCategoryFilter('all')}
+                className={`vs-chip ${categoryFilter === 'all' ? 'vs-chip-active' : 'vs-chip-idle'}`}
+              >
+                {t('allCategories')}
+              </button>
+              {activeTypeCategories.map((cat) => (
                 <button
-                  key={f.id}
+                  key={cat}
                   type="button"
-                  onClick={() => setFilterMode(f.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-semibold border ${
-                    filterMode === f.id ? 'bg-vet-700 text-white border-vet-700' : 'bg-white text-slate-600 border-hairline'
-                  }`}
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`vs-chip ${categoryFilter === cat ? 'vs-chip-active' : 'vs-chip-idle'}`}
                 >
-                  {f.label}
+                  {cat}
                 </button>
               ))}
             </div>
@@ -191,7 +210,7 @@ export function AdminCatalog({ branchId }) {
       {subTab === 'movements' ? (
         <div className="vs-card overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="bg-slate-50 border-b border-hairline text-slate-500">
+            <thead className="bg-subtle border-b border-hairline text-soft">
               <tr>
                 <th className="px-4 py-3 text-start font-semibold">Date</th>
                 <th className="px-4 py-3 text-start font-semibold">{t('itemName')}</th>
@@ -204,7 +223,7 @@ export function AdminCatalog({ branchId }) {
             <tbody className="divide-y divide-hairline">
               {state.stockMovements.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-400">{t('noData')}</td>
+                  <td colSpan={6} className="px-4 py-8 text-center text-xs text-soft">{t('noData')}</td>
                 </tr>
               )}
               {state.stockMovements.slice(0, 60).map((m) => {
@@ -212,14 +231,14 @@ export function AdminCatalog({ branchId }) {
                 const br = state.branches.find((b) => b.id === m.branchId);
                 return (
                   <tr key={m.id}>
-                    <td className="px-4 py-2.5 text-slate-500 whitespace-nowrap">{formatDateTime(m.createdAt, lang)}</td>
-                    <td className="px-4 py-2.5 font-semibold text-slate-800">{prod ? getItemName(prod, lang) : m.productId}</td>
-                    <td className="px-4 py-2.5 text-slate-600">{br?.code || '—'}</td>
-                    <td className={`px-4 py-2.5 text-center font-bold tabular-nums ${m.deltaQty > 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
+                    <td className="px-4 py-2.5 text-soft whitespace-nowrap">{formatDateTime(m.createdAt, lang)}</td>
+                    <td className="px-4 py-2.5 font-semibold text-ink">{prod ? getItemName(prod, lang) : m.productId}</td>
+                    <td className="px-4 py-2.5 text-muted">{br?.code || '—'}</td>
+                    <td className={`px-4 py-2.5 text-center font-bold tabular-nums ${m.deltaQty > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
                       {m.deltaQty > 0 ? `+${m.deltaQty}` : m.deltaQty}
                     </td>
-                    <td className="px-4 py-2.5 text-slate-600">{m.reason}</td>
-                    <td className="px-4 py-2.5 text-slate-500">{m.note || m.supplier || '—'}</td>
+                    <td className="px-4 py-2.5 text-muted">{m.reason}</td>
+                    <td className="px-4 py-2.5 text-soft">{m.note || m.supplier || '—'}</td>
                   </tr>
                 );
               })}
@@ -231,7 +250,7 @@ export function AdminCatalog({ branchId }) {
           {/* Mobile spacious cards */}
           <div className="md:hidden space-y-3">
             {filteredItems.length === 0 ? (
-              <div className="vs-card p-8 text-center text-xs text-slate-400">{t('noData')}</div>
+              <div className="vs-card p-8 text-center text-xs text-soft">{t('noData')}</div>
             ) : (
               filteredItems.map((item) => {
                 const qty = item.type === 'product' ? getBranchStock(state.branchStock, item.id, branchId) : 0;
@@ -240,30 +259,30 @@ export function AdminCatalog({ branchId }) {
                   <div key={item.id} className={`vs-card p-4 space-y-3 ${item.active ? '' : 'opacity-50'}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-bold text-sm text-slate-900">{getItemName(item, lang)}</p>
-                        <p className="text-xs text-slate-500 mt-0.5">{item.category} • <span className="font-mono">{item.sku}</span></p>
+                        <p className="font-bold text-sm text-ink">{getItemName(item, lang)}</p>
+                        <p className="text-xs text-soft mt-0.5">{item.category} • <span className="font-mono">{item.sku}</span></p>
                       </div>
-                      <p className="text-sm font-extrabold text-vet-800 tabular-nums whitespace-nowrap">{formatDzd(item.priceDzd, lang)}</p>
+                      <p className="text-sm font-extrabold text-vet-800 dark:text-vet-300 tabular-nums whitespace-nowrap">{formatDzd(item.priceDzd, lang)}</p>
                     </div>
                     <div className="flex items-center flex-wrap gap-2">
                       {item.type === 'product' ? (
                         <>
-                          <span className={`vs-badge tabular-nums ${qty <= 0 ? 'bg-rose-50 text-rose-700' : qty <= item.minStock ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                          <span className={`vs-badge tabular-nums ${qty <= 0 ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' : qty <= item.minStock ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'}`}>
                             {qty} {item.unit}
                           </span>
-                          {item.batchNumber && <span className="vs-badge bg-slate-100 text-slate-600 font-mono">Lot: {item.batchNumber}</span>}
+                          {item.batchNumber && <span className="vs-badge bg-subtle text-muted font-mono">Lot: {item.batchNumber}</span>}
                           {item.expiryDate && (
-                            <span className={`vs-badge ${exp.status === 'expired' ? 'bg-rose-50 text-rose-700' : exp.status === 'critical' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
+                            <span className={`vs-badge ${exp.status === 'expired' ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' : exp.status === 'critical' ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' : 'bg-subtle text-muted'}`}>
                               {item.expiryDate}
                             </span>
                           )}
                         </>
                       ) : item.isCommissionable ? (
-                        <span className="vs-badge bg-amber-50 text-amber-800 border border-amber-200">
+                        <span className="vs-badge bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70">
                           <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> {item.defaultCommissionPct}%
                         </span>
                       ) : (
-                        <span className="vs-badge bg-slate-100 text-slate-500">{t('nonCommissionable')}</span>
+                        <span className="vs-badge bg-subtle text-soft">{t('nonCommissionable')}</span>
                       )}
                     </div>
                     <div className="flex gap-2 pt-2 border-t border-hairline">
@@ -284,7 +303,7 @@ export function AdminCatalog({ branchId }) {
                           }}
                           className="vs-btn-secondary flex-1 py-2 text-xs"
                         >
-                          <RefreshCw className="w-3.5 h-3.5 text-vet-700" /> {t('restock')}
+                          <RefreshCw className="w-3.5 h-3.5 text-vet-700 dark:text-vet-400" /> {t('restock')}
                         </button>
                       )}
                       <button type="button" onClick={() => openEdit(item)} className="vs-btn-secondary flex-1 py-2 text-xs">
@@ -299,7 +318,7 @@ export function AdminCatalog({ branchId }) {
 
           <div className="hidden md:block vs-card overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="bg-slate-50 border-b border-hairline text-slate-500">
+            <thead className="bg-subtle border-b border-hairline text-soft">
               <tr>
                 <th className="px-4 py-3 text-start font-semibold">{t('itemName')}</th>
                 <th className="px-4 py-3 text-start font-semibold">{t('category')}</th>
@@ -318,7 +337,7 @@ export function AdminCatalog({ branchId }) {
             <tbody className="divide-y divide-hairline">
               {filteredItems.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-400">{t('noData')}</td>
+                  <td colSpan={6} className="px-4 py-8 text-center text-xs text-soft">{t('noData')}</td>
                 </tr>
               )}
               {filteredItems.map((item) => {
@@ -327,30 +346,30 @@ export function AdminCatalog({ branchId }) {
                 return (
                   <tr key={item.id} className={item.active ? '' : 'opacity-50'}>
                     <td className="px-4 py-3">
-                      <p className="font-bold text-slate-900">{getItemName(item, lang)}</p>
-                      <p className="text-[10px] text-slate-400 font-mono">{item.sku}</p>
+                      <p className="font-bold text-ink">{getItemName(item, lang)}</p>
+                      <p className="text-[10px] text-soft font-mono">{item.sku}</p>
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{item.category}</td>
-                    <td className="px-4 py-3 text-end font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-3 text-muted">{item.category}</td>
+                    <td className="px-4 py-3 text-end font-bold text-ink tabular-nums whitespace-nowrap">
                       {formatDzd(item.priceDzd, lang)}
-                      {item.costDzd > 0 && <span className="block text-[10px] font-normal text-slate-400">({formatDzd(item.costDzd, lang)})</span>}
+                      {item.costDzd > 0 && <span className="block text-[10px] font-normal text-soft">({formatDzd(item.costDzd, lang)})</span>}
                     </td>
                     {subTab === 'products' ? (
                       <>
                         <td className="px-4 py-3 text-center">
                           <span className={`vs-badge tabular-nums ${
-                            qty <= 0 ? 'bg-rose-50 text-rose-700' : qty <= item.minStock ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'
+                            qty <= 0 ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' : qty <= item.minStock ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
                           }`}>
                             {qty} {item.unit}
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <p className="font-mono text-slate-600">{item.batchNumber || '—'}</p>
+                          <p className="font-mono text-muted">{item.batchNumber || '—'}</p>
                           {item.expiryDate && (
                             <span className={`vs-badge mt-0.5 ${
-                              exp.status === 'expired' ? 'bg-rose-50 text-rose-700' :
-                              exp.status === 'critical' ? 'bg-amber-50 text-amber-700' :
-                              'bg-slate-100 text-slate-600'
+                              exp.status === 'expired' ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' :
+                              exp.status === 'critical' ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' :
+                              'bg-subtle text-muted'
                             }`}>
                               {item.expiryDate}
                             </span>
@@ -360,11 +379,11 @@ export function AdminCatalog({ branchId }) {
                     ) : (
                       <td className="px-4 py-3 text-center">
                         {item.isCommissionable ? (
-                          <span className="vs-badge bg-amber-50 text-amber-800 border border-amber-200">
+                          <span className="vs-badge bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70">
                             <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> {item.defaultCommissionPct}%
                           </span>
                         ) : (
-                          <span className="vs-badge bg-slate-100 text-slate-500">{t('nonCommissionable')}</span>
+                          <span className="vs-badge bg-subtle text-soft">{t('nonCommissionable')}</span>
                         )}
                       </td>
                     )}
@@ -389,7 +408,7 @@ export function AdminCatalog({ branchId }) {
                               className="vs-btn-secondary py-1 px-2 text-[11px]"
                               title={t('restock')}
                             >
-                              <RefreshCw className="w-3 h-3 text-vet-700" />
+                              <RefreshCw className="w-3 h-3 text-vet-700 dark:text-vet-400" />
                             </button>
                             {state.branches.length > 1 && (
                               <button
@@ -406,7 +425,7 @@ export function AdminCatalog({ branchId }) {
                                 className="vs-btn-secondary py-1 px-2 text-[11px]"
                                 title={t('transferStock')}
                               >
-                                <ArrowLeftRight className="w-3 h-3 text-blue-600" />
+                                <ArrowLeftRight className="w-3 h-3 text-blue-600 dark:text-blue-400" />
                               </button>
                             )}
                           </>
@@ -438,7 +457,28 @@ export function AdminCatalog({ branchId }) {
           </>
         }
       >
-        <form id="catalog-form" onSubmit={saveItem} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <form id="catalog-form" onSubmit={saveItem} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {!form.id && (
+            <div className="sm:col-span-2">
+              <SegmentedToggle
+                fullWidth
+                value={form.type}
+                onChange={(nextType) =>
+                  setForm({
+                    ...form,
+                    type: nextType,
+                    category: nextType === 'service' ? 'Consultation' : 'Antibiotiques',
+                    unit: nextType === 'service' ? 'acte' : 'boîte',
+                    isCommissionable: nextType === 'service'
+                  })
+                }
+                options={[
+                  { value: 'product', label: t('products'), icon: Package },
+                  { value: 'service', label: t('services'), icon: Stethoscope }
+                ]}
+              />
+            </div>
+          )}
           <div>
             <label className="vs-label">{t('nameFr')} *</label>
             <input className="vs-input" value={form.nameFr} onChange={(e) => setForm({ ...form, nameFr: e.target.value })} required />
@@ -452,17 +492,27 @@ export function AdminCatalog({ branchId }) {
             <input className="vs-input" value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} />
           </div>
           <div>
-            <label className="vs-label">{t('category')} *</label>
-            <input className="vs-input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} required />
-          </div>
-          <div>
             <label className="vs-label">{t('sku')}</label>
-            <input className="vs-input font-mono" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
+            <input className="vs-input font-mono" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} placeholder="Auto" />
           </div>
-          <div>
-            <label className="vs-label">{t('unit')}</label>
-            <input className="vs-input" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} />
-          </div>
+
+          <CategorySelector
+            label={t('category')}
+            value={form.category}
+            onChange={(cat) => setForm({ ...form, category: cat })}
+            type={form.type}
+            existingCategories={state.catalog.filter((c) => c.type === form.type).map((c) => c.category)}
+            lang={lang}
+            required
+          />
+
+          <UnitSelector
+            label={t('unit')}
+            value={form.unit}
+            onChange={(unit) => setForm({ ...form, unit })}
+            type={form.type}
+          />
+
           <div>
             <label className="vs-label">{t('salePrice')} *</label>
             <input type="number" min="0" className="vs-input tabular-nums" value={form.priceDzd} onChange={(e) => setForm({ ...form, priceDzd: e.target.value })} required />
@@ -498,31 +548,28 @@ export function AdminCatalog({ branchId }) {
               </div>
             </>
           ) : (
-            <>
-              <div className="flex items-center gap-2 pt-6">
-                <input
-                  id="comm-toggle"
-                  type="checkbox"
-                  className="w-4 h-4 accent-vet-700"
-                  checked={Boolean(form.isCommissionable)}
-                  onChange={(e) => setForm({ ...form, isCommissionable: e.target.checked })}
-                />
-                <label htmlFor="comm-toggle" className="text-sm font-semibold text-slate-800">{t('commissionable')}</label>
-              </div>
-              <div>
-                <label className="vs-label">{t('defaultCommissionPct')}</label>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.5"
-                  className="vs-input tabular-nums"
-                  disabled={!form.isCommissionable}
-                  value={form.defaultCommissionPct}
-                  onChange={(e) => setForm({ ...form, defaultCommissionPct: e.target.value })}
-                />
-              </div>
-            </>
+            <div className="sm:col-span-2 space-y-3">
+              <ToggleSwitch
+                checked={Boolean(form.isCommissionable)}
+                onChange={(next) => setForm({ ...form, isCommissionable: next })}
+                label={t('commissionable')}
+                description={t('defaultCommissionPct')}
+              />
+              {form.isCommissionable && (
+                <div>
+                  <label className="vs-label">{t('defaultCommissionPct')}</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.5"
+                    className="vs-input tabular-nums"
+                    value={form.defaultCommissionPct}
+                    onChange={(e) => setForm({ ...form, defaultCommissionPct: e.target.value })}
+                  />
+                </div>
+              )}
+            </div>
           )}
         </form>
       </Modal>

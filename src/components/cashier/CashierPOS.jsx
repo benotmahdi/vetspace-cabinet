@@ -236,17 +236,17 @@ export function CashierPOS({ onOpenInstall }) {
     <div className="flex flex-col h-full">
       <div className="px-4 py-3.5 border-b border-hairline flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <ShoppingCart className="w-4 h-4 text-vet-700" /> {t('pos_cart')}
+          <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+            <ShoppingCart className="w-4 h-4 text-vet-700 dark:text-vet-400" /> {t('pos_cart')}
           </h3>
           {loadedEncounterId && (
-            <p className="text-[11px] font-semibold text-amber-700 mt-0.5">
+            <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">
               {state.encounters.find((e) => e.id === loadedEncounterId)?.code}
             </p>
           )}
         </div>
         {cart.length > 0 && (
-          <button type="button" onClick={clearCart} className="text-xs font-semibold text-rose-600 hover:underline">
+          <button type="button" onClick={clearCart} className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
             {t('clearCart')}
           </button>
         )}
@@ -269,7 +269,7 @@ export function CashierPOS({ onOpenInstall }) {
         <button
           type="button"
           onClick={() => setQuickClientOpen(true)}
-          className="p-2 rounded-xl border border-hairline hover:bg-slate-50 text-vet-700 shrink-0"
+          className="p-2 rounded-xl border border-hairline hover:bg-subtle text-vet-700 dark:text-vet-400 shrink-0"
           title={t('addOwner')}
         >
           <UserPlus className="w-4 h-4" />
@@ -279,33 +279,33 @@ export function CashierPOS({ onOpenInstall }) {
       {/* Line items */}
       <div className="flex-1 overflow-y-auto p-4 space-y-2 scrollbar-thin min-h-[160px]">
         {cart.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center py-8 text-slate-400">
+          <div className="h-full flex flex-col items-center justify-center text-center py-8 text-soft">
             <ShoppingCart className="w-8 h-8 mb-2 opacity-40" />
             <p className="text-xs max-w-[210px]">{t('emptyCart')}</p>
           </div>
         ) : (
           cart.map((it, idx) => (
-            <div key={`${it.catalogId}-${idx}`} className="p-2.5 rounded-xl border border-hairline bg-slate-50/60 flex items-center gap-2">
+            <div key={`${it.catalogId}-${idx}`} className="p-2.5 rounded-xl border border-hairline bg-subtle/60 flex items-center gap-2">
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-slate-900 truncate">{it.name}</p>
-                <p className="text-[11px] text-slate-500 tabular-nums">{formatDzd(it.unitPriceDzd, lang)}</p>
+                <p className="text-xs font-bold text-ink truncate">{it.name}</p>
+                <p className="text-[11px] text-soft tabular-nums">{formatDzd(it.unitPriceDzd, lang)}</p>
               </div>
-              <div className="flex items-center gap-1 bg-white border border-hairline rounded-lg p-0.5 shrink-0">
-                <button type="button" onClick={() => updateCartQty(idx, -1)} className="p-1 hover:bg-slate-100 rounded">
+              <div className="flex items-center gap-1 bg-surface border border-hairline rounded-lg p-0.5 shrink-0">
+                <button type="button" onClick={() => updateCartQty(idx, -1)} className="p-1 hover:bg-subtle rounded">
                   <Minus className="w-3 h-3" />
                 </button>
                 <span className="text-xs font-bold w-5 text-center tabular-nums">{it.qty}</span>
-                <button type="button" onClick={() => updateCartQty(idx, 1)} className="p-1 hover:bg-slate-100 rounded">
+                <button type="button" onClick={() => updateCartQty(idx, 1)} className="p-1 hover:bg-subtle rounded">
                   <Plus className="w-3 h-3" />
                 </button>
               </div>
-              <span className="text-xs font-bold text-slate-900 tabular-nums w-20 text-end shrink-0">
+              <span className="text-xs font-bold text-ink tabular-nums w-20 text-end shrink-0">
                 {formatDzd(it.unitPriceDzd * it.qty, lang)}
               </span>
               <button
                 type="button"
                 onClick={() => setCart((prev) => prev.filter((_, i) => i !== idx))}
-                className="text-slate-400 hover:text-rose-600 p-0.5"
+                className="text-soft hover:text-rose-600 dark:text-rose-400 p-0.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -315,7 +315,7 @@ export function CashierPOS({ onOpenInstall }) {
       </div>
 
       {/* Totals & Payment */}
-      <div className="p-4 sm:p-5 border-t border-hairline bg-slate-50/70 space-y-3.5 pb-safe">
+      <div className="p-4 sm:p-5 border-t border-hairline bg-subtle/70 space-y-3.5 pb-safe">
         <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
           <div>
             <label className="vs-label mb-1">{t('discount')}</label>
@@ -356,7 +356,7 @@ export function CashierPOS({ onOpenInstall }) {
                 type="button"
                 onClick={() => setPaymentMethod(m.id)}
                 className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border text-xs sm:text-[10px] font-semibold min-h-[48px] transition-all ${
-                  active ? 'bg-vet-700 text-white border-vet-700' : 'bg-white text-slate-600 border-hairline hover:bg-slate-50'
+                  active ? 'bg-vet-700 text-white border-vet-700' : 'bg-surface text-muted border-hairline hover:bg-subtle'
                 }`}
               >
                 <Icon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
@@ -367,18 +367,18 @@ export function CashierPOS({ onOpenInstall }) {
         </div>
 
         <div className="space-y-1 text-xs pt-1">
-          <div className="flex justify-between font-bold text-base text-slate-900">
+          <div className="flex justify-between font-bold text-base text-ink">
             <span>{t('netTotal')}</span>
-            <span className="tabular-nums text-vet-800">{formatDzd(totals.netTotalDzd, lang)}</span>
+            <span className="tabular-nums text-vet-800 dark:text-vet-300">{formatDzd(totals.netTotalDzd, lang)}</span>
           </div>
           {totals.changeDzd > 0 && (
-            <div className="flex justify-between text-emerald-700 font-semibold">
+            <div className="flex justify-between text-emerald-700 dark:text-emerald-300 font-semibold">
               <span>{t('changeDue')}</span>
               <span className="tabular-nums">{formatDzd(totals.changeDzd, lang)}</span>
             </div>
           )}
           {totals.dueDzd > 0 && (
-            <div className="flex justify-between text-rose-700 font-semibold">
+            <div className="flex justify-between text-rose-700 dark:text-rose-300 font-semibold">
               <span>{t('remainingDue')}</span>
               <span className="tabular-nums">{formatDzd(totals.dueDzd, lang)}</span>
             </div>
@@ -416,7 +416,7 @@ export function CashierPOS({ onOpenInstall }) {
           {activeTab === 'pending' && (
             <div className="space-y-3">
               {pendingEncounters.length === 0 ? (
-                <div className="vs-card p-12 text-center text-sm text-slate-400">{t('emptyPending')}</div>
+                <div className="vs-card p-12 text-center text-sm text-soft">{t('emptyPending')}</div>
               ) : (
                 pendingEncounters.map((enc) => {
                   const pet = state.pets.find((p) => p.id === enc.petId);
@@ -426,15 +426,15 @@ export function CashierPOS({ onOpenInstall }) {
                     <div key={enc.id} className="vs-card p-4 border-s-4 border-s-amber-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="space-y-1.5 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-xs font-bold text-slate-500">{enc.code}</span>
-                          <span className="font-bold text-slate-900">{pet?.name || '—'}</span>
-                          <span className="text-xs text-slate-500">({owner?.fullName || '—'})</span>
+                          <span className="font-mono text-xs font-bold text-soft">{enc.code}</span>
+                          <span className="font-bold text-ink">{pet?.name || '—'}</span>
+                          <span className="text-xs text-soft">({owner?.fullName || '—'})</span>
                         </div>
-                        <p className="text-xs text-slate-600">{t('attendingVet')}: <strong>{vet?.fullName || '—'}</strong> • {formatDateTime(enc.createdAt, lang)}</p>
+                        <p className="text-xs text-muted">{t('attendingVet')}: <strong>{vet?.fullName || '—'}</strong> • {formatDateTime(enc.createdAt, lang)}</p>
                         <div className="flex flex-wrap gap-1.5 pt-0.5">
                           {(enc.items || []).map((it, i) => (
                             <span key={i} className={`text-[11px] px-2 py-0.5 rounded-lg font-medium ${
-                              it.type === 'service' ? 'bg-vet-50 text-vet-800' : 'bg-blue-50 text-blue-700'
+                              it.type === 'service' ? 'bg-accent-soft text-vet-800 dark:text-vet-300' : 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300'
                             }`}>
                               {it.name} ×{it.qty}
                             </span>
@@ -442,7 +442,7 @@ export function CashierPOS({ onOpenInstall }) {
                         </div>
                       </div>
                       <div className="flex flex-col sm:items-end gap-2.5 shrink-0 w-full sm:w-auto">
-                        <p className="text-xl font-extrabold text-slate-900 tabular-nums">{formatDzd(enc.totalDzd, lang)}</p>
+                        <p className="text-xl font-extrabold text-ink tabular-nums">{formatDzd(enc.totalDzd, lang)}</p>
                         <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
                           <button type="button" onClick={() => loadEncounterIntoCart(enc)} className="vs-btn-secondary py-2 px-3 text-xs">
                             {t('loadIntoCart')}
@@ -464,7 +464,7 @@ export function CashierPOS({ onOpenInstall }) {
             <div className="space-y-3">
               <div className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-400 absolute top-3 start-3.5" />
+                  <Search className="w-4 h-4 text-soft absolute top-3 start-3.5" />
                   <input
                     className="vs-input ps-10"
                     placeholder={`${t('search')} (${t('itemName')} / ${t('sku')} / ${t('batchNumber')})`}
@@ -480,7 +480,7 @@ export function CashierPOS({ onOpenInstall }) {
                     type="button"
                     onClick={() => setCategoryFilter(cat)}
                     className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-                      categoryFilter === cat ? 'bg-vet-700 text-white border-vet-700' : 'bg-white text-slate-600 border-hairline hover:bg-slate-50'
+                      categoryFilter === cat ? 'bg-vet-700 text-white border-vet-700' : 'bg-surface text-muted border-hairline hover:bg-subtle'
                     }`}
                   >
                     {cat === 'all' ? t('allItems') : cat}
@@ -509,24 +509,24 @@ export function CashierPOS({ onOpenInstall }) {
                         </span>
                       )}
                       <div>
-                        <p className="text-[10px] font-semibold text-slate-400 uppercase">{prod.category}</p>
-                        <p className="text-sm font-bold text-slate-900 mt-0.5 leading-snug pe-6">{getItemName(prod, lang)}</p>
-                        {prod.batchNumber && <p className="text-[10px] text-slate-400 mt-1 font-mono">Lot: {prod.batchNumber}</p>}
+                        <p className="text-[10px] font-semibold text-soft uppercase">{prod.category}</p>
+                        <p className="text-sm font-bold text-ink mt-0.5 leading-snug pe-6">{getItemName(prod, lang)}</p>
+                        {prod.batchNumber && <p className="text-[10px] text-soft mt-1 font-mono">Lot: {prod.batchNumber}</p>}
                       </div>
                       <div className="space-y-1.5 pt-1">
                         <div className="flex items-center gap-1 flex-wrap">
                           <span className={`vs-badge tabular-nums ${
-                            stock <= 0 ? 'bg-rose-50 text-rose-700' : stock <= prod.minStock ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'
+                            stock <= 0 ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' : stock <= prod.minStock ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
                           }`}>
                             {stock} {prod.unit}
                           </span>
                           {(exp.status === 'expired' || exp.status === 'critical') && (
-                            <span className="vs-badge bg-rose-50 text-rose-700">
+                            <span className="vs-badge bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300">
                               {exp.status === 'expired' ? t('expired') : `${exp.daysLeft}${t('daysLeft')}`}
                             </span>
                           )}
                         </div>
-                        <p className="text-base font-extrabold text-vet-800 tabular-nums">{formatDzd(prod.priceDzd, lang)}</p>
+                        <p className="text-base font-extrabold text-vet-800 dark:text-vet-300 tabular-nums">{formatDzd(prod.priceDzd, lang)}</p>
                       </div>
                     </button>
                   );
@@ -549,7 +549,7 @@ export function CashierPOS({ onOpenInstall }) {
                     type="button"
                     onClick={() => setSalesFilter(f.id)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
-                      salesFilter === f.id ? 'bg-vet-700 text-white border-vet-700' : 'bg-white text-slate-600 border-hairline'
+                      salesFilter === f.id ? 'bg-vet-700 text-white border-vet-700' : 'bg-surface text-muted border-hairline'
                     }`}
                   >
                     {f.label}
@@ -558,7 +558,7 @@ export function CashierPOS({ onOpenInstall }) {
               </div>
               <div className="space-y-2.5">
                 {branchSales.length === 0 ? (
-                  <div className="vs-card p-10 text-center text-sm text-slate-400">{t('noData')}</div>
+                  <div className="vs-card p-10 text-center text-sm text-soft">{t('noData')}</div>
                 ) : (
                   branchSales.map((s) => {
                     const owner = s.ownerId ? state.owners.find((o) => o.id === s.ownerId) : null;
@@ -566,22 +566,22 @@ export function CashierPOS({ onOpenInstall }) {
                       <div key={s.id} className="vs-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono text-xs font-bold text-slate-500">{s.code}</span>
-                            <span className="font-bold text-sm text-slate-900">{owner?.fullName || t('walkInClient')}</span>
+                            <span className="font-mono text-xs font-bold text-soft">{s.code}</span>
+                            <span className="font-bold text-sm text-ink">{owner?.fullName || t('walkInClient')}</span>
                             <span className={`vs-badge ${
-                              s.status === 'cancelled' ? 'bg-slate-100 text-slate-500' :
-                              s.dueDzd > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'
+                              s.status === 'cancelled' ? 'bg-subtle text-soft' :
+                              s.dueDzd > 0 ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
                             }`}>
                               {s.status === 'cancelled' ? t('status_cancelled') : t(`status_${s.paymentStatus}`)}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-400">{formatDateTime(s.createdAt, lang)} • {t(`method_${s.paymentMethod}`)}</p>
+                          <p className="text-[11px] text-soft">{formatDateTime(s.createdAt, lang)} • {t(`method_${s.paymentMethod}`)}</p>
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
                           <div className="text-end">
-                            <p className="text-sm font-extrabold text-slate-900 tabular-nums">{formatDzd(s.netTotalDzd, lang)}</p>
+                            <p className="text-sm font-extrabold text-ink tabular-nums">{formatDzd(s.netTotalDzd, lang)}</p>
                             {s.dueDzd > 0 && (
-                              <p className="text-xs font-bold text-rose-600 tabular-nums">{t('remaining')}: {formatDzd(s.dueDzd, lang)}</p>
+                              <p className="text-xs font-bold text-rose-600 dark:text-rose-400 tabular-nums">{t('remaining')}: {formatDzd(s.dueDzd, lang)}</p>
                             )}
                           </div>
                           {s.status !== 'cancelled' && s.dueDzd > 0 && (
@@ -634,10 +634,10 @@ export function CashierPOS({ onOpenInstall }) {
       {/* Mobile Cart Drawer */}
       {mobileCartOpen && (
         <div className="xl:hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-end">
-          <div className="w-full max-h-[90dvh] bg-white rounded-t-3xl shadow-pop flex flex-col overflow-hidden">
+          <div className="w-full max-h-[90dvh] bg-surface rounded-t-3xl shadow-pop flex flex-col overflow-hidden">
             <div className="flex justify-end px-4 pt-3">
-              <button type="button" onClick={() => setMobileCartOpen(false)} className="p-1.5 rounded-lg hover:bg-slate-100">
-                <X className="w-5 h-5 text-slate-500" />
+              <button type="button" onClick={() => setMobileCartOpen(false)} className="p-1.5 rounded-lg hover:bg-subtle">
+                <X className="w-5 h-5 text-soft" />
               </button>
             </div>
             <div className="flex-1 overflow-hidden">{cartPanelContent}</div>
@@ -684,8 +684,8 @@ export function CashierPOS({ onOpenInstall }) {
       >
         {debtModalSale && (
           <div className="space-y-3">
-            <p className="text-sm text-slate-600">
-              {t('remainingDue')}: <strong className="text-rose-700 tabular-nums">{formatDzd(debtModalSale.dueDzd, lang)}</strong>
+            <p className="text-sm text-muted">
+              {t('remainingDue')}: <strong className="text-rose-700 dark:text-rose-300 tabular-nums">{formatDzd(debtModalSale.dueDzd, lang)}</strong>
             </p>
             <div>
               <label className="vs-label">{t('amountPaid')}</label>

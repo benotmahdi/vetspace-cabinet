@@ -64,7 +64,7 @@ export function AdminSales({ branchId }) {
               type="button"
               onClick={() => setFilter(f)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
-                filter === f ? 'bg-vet-700 text-white border-vet-700' : 'bg-white text-slate-600 border-hairline'
+                filter === f ? 'bg-vet-700 text-white border-vet-700' : 'bg-surface text-muted border-hairline'
               }`}
             >
               {f === 'all' ? t('allItems') : f === 'unpaid' ? t('unpaidCredits') : t(`status_${f}`)}
@@ -79,7 +79,7 @@ export function AdminSales({ branchId }) {
       {/* Mobile Sales Cards */}
       <div className="md:hidden space-y-3">
         {rows.length === 0 ? (
-          <div className="vs-card p-8 text-center text-xs text-slate-400">{t('noData')}</div>
+          <div className="vs-card p-8 text-center text-xs text-soft">{t('noData')}</div>
         ) : (
           rows.map((s) => {
             const owner = s.ownerId ? state.owners.find((o) => o.id === s.ownerId) : null;
@@ -87,16 +87,16 @@ export function AdminSales({ branchId }) {
               <div key={s.id} className={`vs-card p-4 space-y-3 ${s.status === 'cancelled' ? 'opacity-50' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-bold text-sm text-slate-900">{owner?.fullName || t('walkInClient')}</p>
-                    <p className="text-[11px] font-mono text-slate-400">{s.code} • {formatDateTime(s.createdAt, lang)}</p>
+                    <p className="font-bold text-sm text-ink">{owner?.fullName || t('walkInClient')}</p>
+                    <p className="text-[11px] font-mono text-soft">{s.code} • {formatDateTime(s.createdAt, lang)}</p>
                   </div>
-                  <span className={`vs-badge ${s.status === 'cancelled' ? 'bg-slate-100 text-slate-500' : s.dueDzd > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                  <span className={`vs-badge ${s.status === 'cancelled' ? 'bg-subtle text-soft' : s.dueDzd > 0 ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'}`}>
                     {s.status === 'cancelled' ? t('status_cancelled') : t(`status_${s.paymentStatus}`)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-extrabold text-slate-900 tabular-nums">{formatDzd(s.netTotalDzd, lang)}</span>
-                  {s.dueDzd > 0 && <span className="text-xs font-bold text-rose-600 tabular-nums">{t('remaining')}: {formatDzd(s.dueDzd, lang)}</span>}
+                  <span className="font-extrabold text-ink tabular-nums">{formatDzd(s.netTotalDzd, lang)}</span>
+                  {s.dueDzd > 0 && <span className="text-xs font-bold text-rose-600 dark:text-rose-400 tabular-nums">{t('remaining')}: {formatDzd(s.dueDzd, lang)}</span>}
                 </div>
                 <div className="flex gap-2 pt-2 border-t border-hairline">
                   {s.status !== 'cancelled' && s.dueDzd > 0 && (
@@ -116,7 +116,7 @@ export function AdminSales({ branchId }) {
 
       <div className="hidden md:block vs-card overflow-x-auto">
         <table className="w-full text-xs">
-          <thead className="bg-slate-50 border-b border-hairline text-slate-500">
+          <thead className="bg-subtle border-b border-hairline text-soft">
             <tr>
               <th className="px-4 py-3 text-start font-semibold">Code</th>
               <th className="px-4 py-3 text-start font-semibold">{t('ownerName')}</th>
@@ -130,7 +130,7 @@ export function AdminSales({ branchId }) {
           <tbody className="divide-y divide-hairline">
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-xs text-slate-400">{t('noData')}</td>
+                <td colSpan={7} className="px-4 py-8 text-center text-xs text-soft">{t('noData')}</td>
               </tr>
             )}
             {rows.map((s) => {
@@ -139,19 +139,19 @@ export function AdminSales({ branchId }) {
               return (
                 <tr key={s.id} className={s.status === 'cancelled' ? 'opacity-50' : ''}>
                   <td className="px-4 py-3">
-                    <p className="font-mono font-bold text-slate-800">{s.code}</p>
-                    <p className="text-[10px] text-slate-400">{formatDateTime(s.createdAt, lang)}</p>
+                    <p className="font-mono font-bold text-ink">{s.code}</p>
+                    <p className="text-[10px] text-soft">{formatDateTime(s.createdAt, lang)}</p>
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-800">{owner?.fullName || t('walkInClient')}</td>
-                  <td className="px-4 py-3 text-slate-500">{br?.code || '—'}</td>
+                  <td className="px-4 py-3 font-medium text-ink">{owner?.fullName || t('walkInClient')}</td>
+                  <td className="px-4 py-3 text-soft">{br?.code || '—'}</td>
                   <td className="px-4 py-3 text-end font-bold tabular-nums">{formatDzd(s.netTotalDzd, lang)}</td>
-                  <td className={`px-4 py-3 text-end font-bold tabular-nums ${s.dueDzd > 0 ? 'text-rose-600' : 'text-slate-400'}`}>
+                  <td className={`px-4 py-3 text-end font-bold tabular-nums ${s.dueDzd > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-soft'}`}>
                     {formatDzd(s.dueDzd, lang)}
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span className={`vs-badge ${
-                      s.status === 'cancelled' ? 'bg-slate-100 text-slate-500' :
-                      s.dueDzd > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'
+                      s.status === 'cancelled' ? 'bg-subtle text-soft' :
+                      s.dueDzd > 0 ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
                     }`}>
                       {s.status === 'cancelled' ? t('status_cancelled') : t(`status_${s.paymentStatus}`)}
                     </span>
@@ -240,7 +240,7 @@ export function AdminClients({ branchId }) {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute top-3 start-3.5" />
+          <Search className="w-4 h-4 text-soft absolute top-3 start-3.5" />
           <input className="vs-input ps-10" placeholder={t('search')} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <button type="button" onClick={() => setModalOpen(true)} className="vs-btn-primary shrink-0">
@@ -250,7 +250,7 @@ export function AdminClients({ branchId }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {owners.length === 0 && (
-          <div className="vs-card p-8 text-center text-xs text-slate-400 md:col-span-2 lg:col-span-3">{t('noData')}</div>
+          <div className="vs-card p-8 text-center text-xs text-soft md:col-span-2 lg:col-span-3">{t('noData')}</div>
         )}
         {owners.map((o) => {
           const pets = state.pets.filter((p) => p.ownerId === o.id);
@@ -261,16 +261,16 @@ export function AdminClients({ branchId }) {
             <div key={o.id} className="vs-card p-4 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-bold text-slate-900">{o.fullName}</p>
-                  <p className="text-xs text-slate-500">{o.phone || '—'} {o.address ? `• ${o.address}` : ''}</p>
+                  <p className="font-bold text-ink">{o.fullName}</p>
+                  <p className="text-xs text-soft">{o.phone || '—'} {o.address ? `• ${o.address}` : ''}</p>
                 </div>
                 {debt > 0 && (
-                  <span className="vs-badge bg-rose-50 text-rose-700 tabular-nums">{formatDzd(debt, lang)}</span>
+                  <span className="vs-badge bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 tabular-nums">{formatDzd(debt, lang)}</span>
                 )}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {pets.map((p) => (
-                  <span key={p.id} className="text-[11px] bg-vet-50 text-vet-800 border border-vet-100 px-2 py-0.5 rounded-full font-medium">
+                  <span key={p.id} className="text-[11px] bg-accent-soft text-vet-800 dark:text-vet-300 border border-vet-200 dark:border-vet-800/80 dark:border-vet-800/70 px-2 py-0.5 rounded-full font-medium">
                     {p.name} ({t(`species_${p.species}`)})
                   </span>
                 ))}
@@ -292,16 +292,16 @@ export function AdminQueue({ branchId }) {
     <>
       <div className="md:hidden space-y-3">
         {rows.length === 0 ? (
-          <div className="vs-card p-8 text-center text-xs text-slate-400">{t('noData')}</div>
+          <div className="vs-card p-8 text-center text-xs text-soft">{t('noData')}</div>
         ) : (
           rows.map((a) => (
             <div key={a.id} className="vs-card p-4 space-y-3">
               <div>
-                <p className="font-bold text-sm text-slate-900">{state.pets.find((p) => p.id === a.petId)?.name || '—'}</p>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="font-bold text-sm text-ink">{state.pets.find((p) => p.id === a.petId)?.name || '—'}</p>
+                <p className="text-xs text-soft mt-0.5">
                   {state.owners.find((o) => o.id === a.ownerId)?.fullName || '—'} • {formatDate(a.scheduledAt, lang)}
                 </p>
-                {a.reason && <p className="text-xs text-slate-700 mt-1">{a.reason}</p>}
+                {a.reason && <p className="text-xs text-muted mt-1">{a.reason}</p>}
               </div>
               <select
                 className="vs-input"
@@ -318,7 +318,7 @@ export function AdminQueue({ branchId }) {
       </div>
       <div className="hidden md:block vs-card overflow-x-auto">
       <table className="w-full text-xs">
-        <thead className="bg-slate-50 border-b border-hairline text-slate-500">
+        <thead className="bg-subtle border-b border-hairline text-soft">
           <tr>
             <th className="px-4 py-3 text-start font-semibold">{t('petName')}</th>
             <th className="px-4 py-3 text-start font-semibold">{t('ownerName')}</th>
@@ -330,15 +330,15 @@ export function AdminQueue({ branchId }) {
         <tbody className="divide-y divide-hairline">
           {rows.length === 0 && (
             <tr>
-              <td colSpan={5} className="px-4 py-8 text-center text-xs text-slate-400">{t('noData')}</td>
+              <td colSpan={5} className="px-4 py-8 text-center text-xs text-soft">{t('noData')}</td>
             </tr>
           )}
           {rows.map((a) => (
             <tr key={a.id}>
-              <td className="px-4 py-3 font-bold text-slate-900">{state.pets.find((p) => p.id === a.petId)?.name || '—'}</td>
-              <td className="px-4 py-3 text-slate-600">{state.owners.find((o) => o.id === a.ownerId)?.fullName || '—'}</td>
-              <td className="px-4 py-3 text-slate-700">{a.reason}</td>
-              <td className="px-4 py-3 text-slate-500">{formatDate(a.scheduledAt, lang)}</td>
+              <td className="px-4 py-3 font-bold text-ink">{state.pets.find((p) => p.id === a.petId)?.name || '—'}</td>
+              <td className="px-4 py-3 text-muted">{state.owners.find((o) => o.id === a.ownerId)?.fullName || '—'}</td>
+              <td className="px-4 py-3 text-muted">{a.reason}</td>
+              <td className="px-4 py-3 text-soft">{formatDate(a.scheduledAt, lang)}</td>
               <td className="px-4 py-3 text-center">
                 <select
                   className="vs-input py-1 text-xs w-auto inline-block"
@@ -384,7 +384,7 @@ export function AdminTeam() {
       {/* Staff Table */}
       <div className="vs-card p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-slate-900">{t('tab_team')}</h3>
+          <h3 className="text-sm font-bold text-ink">{t('tab_team')}</h3>
           <button
             type="button"
             onClick={() => {
@@ -402,10 +402,10 @@ export function AdminTeam() {
             return (
               <div key={s.id} className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div>
-                  <p className="font-bold text-slate-900">
-                    {s.fullName} <span className="font-mono font-normal text-slate-400">@{s.username}</span>
+                  <p className="font-bold text-ink">
+                    {s.fullName} <span className="font-mono font-normal text-soft">@{s.username}</span>
                   </p>
-                  <p className="text-slate-500 mt-0.5">
+                  <p className="text-soft mt-0.5">
                     {t(`role_${s.role}`)} • {br ? br.name : t('allBranches')}
                     {s.role === 'vet' ? ` • ${s.defaultCommissionPct}%` : ''}
                   </p>
@@ -425,7 +425,7 @@ export function AdminTeam() {
                   <button
                     type="button"
                     onClick={() => actions.updateStaff(s.id, { active: !s.active })}
-                    className={`vs-badge cursor-pointer ${s.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}
+                    className={`vs-badge cursor-pointer ${s.active ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' : 'bg-hairline text-muted'}`}
                   >
                     {s.active ? t('active') : t('inactive')}
                   </button>
@@ -439,8 +439,8 @@ export function AdminTeam() {
       {/* Branches */}
       <div className="vs-card p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-vet-700" /> {t('branches')}
+          <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+            <Building2 className="w-4 h-4 text-vet-700 dark:text-vet-400" /> {t('branches')}
           </h3>
           <button
             type="button"
@@ -455,13 +455,13 @@ export function AdminTeam() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {state.branches.map((b) => (
-            <div key={b.id} className="p-3.5 rounded-xl border border-hairline bg-slate-50/70">
+            <div key={b.id} className="p-3.5 rounded-xl border border-hairline bg-subtle/70">
               <div className="flex items-center justify-between">
-                <p className="font-bold text-sm text-slate-900">{b.name}</p>
-                <span className="font-mono text-[11px] font-bold bg-white border border-hairline px-2 py-0.5 rounded-lg">{b.code}</span>
+                <p className="font-bold text-sm text-ink">{b.name}</p>
+                <span className="font-mono text-[11px] font-bold bg-surface border border-hairline px-2 py-0.5 rounded-lg">{b.code}</span>
               </div>
-              <p className="text-xs text-slate-500 mt-1">{b.address || '—'}</p>
-              <p className="text-xs text-slate-500">{b.phone || ''}</p>
+              <p className="text-xs text-soft mt-1">{b.address || '—'}</p>
+              <p className="text-xs text-soft">{b.phone || ''}</p>
             </div>
           ))}
         </div>
@@ -469,14 +469,14 @@ export function AdminTeam() {
 
       {/* Direct Shortcuts for Phones & PCs */}
       <div className="vs-card p-5 space-y-3">
-        <h3 className="text-sm font-bold text-slate-900">{t('shortcutsTitle')}</h3>
-        <p className="text-xs text-slate-500">{t('shortcutsHint')}</p>
+        <h3 className="text-sm font-bold text-ink">{t('shortcutsTitle')}</h3>
+        <p className="text-xs text-soft">{t('shortcutsHint')}</p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           {shortcuts.map((sc) => (
             <div key={sc.path} className="p-3 rounded-xl border border-hairline flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-slate-800">{sc.label}</p>
-                <p className="text-[11px] text-slate-400 font-mono truncate">{origin}{sc.path}</p>
+                <p className="text-xs font-bold text-ink">{sc.label}</p>
+                <p className="text-[11px] text-soft font-mono truncate">{origin}{sc.path}</p>
               </div>
               <button
                 type="button"
@@ -654,20 +654,20 @@ export function AdminAudit() {
   const { state, t, lang } = useApp();
   return (
     <div className="vs-card p-5 space-y-3">
-      <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-        <ShieldAlert className="w-4 h-4 text-vet-700" /> {t('auditLog')}
+      <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+        <ShieldAlert className="w-4 h-4 text-vet-700 dark:text-vet-400" /> {t('auditLog')}
       </h3>
       <div className="divide-y divide-hairline">
         {state.auditLogs.length === 0 ? (
-          <p className="text-xs text-slate-400 py-4 text-center">{t('noData')}</p>
+          <p className="text-xs text-soft py-4 text-center">{t('noData')}</p>
         ) : (
           state.auditLogs.slice(0, 80).map((log) => (
             <div key={log.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
               <div>
-                <span className="font-mono font-bold text-vet-800 me-2">{log.action}</span>
-                <span className="text-slate-700">{log.details}</span>
+                <span className="font-mono font-bold text-vet-800 dark:text-vet-300 me-2">{log.action}</span>
+                <span className="text-muted">{log.details}</span>
               </div>
-              <div className="text-[11px] text-slate-400 shrink-0">
+              <div className="text-[11px] text-soft shrink-0">
                 {log.actor} • {formatDateTime(log.createdAt, lang)}
               </div>
             </div>

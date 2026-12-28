@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
@@ -21,13 +22,20 @@ export default {
           900: '#134e4a',
           950: '#042f2e'
         },
-        canvas: '#f5f7f6',
-        hairline: '#e3e9e6'
+        canvas: 'rgb(var(--vs-canvas) / <alpha-value>)',
+        surface: 'rgb(var(--vs-surface) / <alpha-value>)',
+        subtle: 'rgb(var(--vs-subtle) / <alpha-value>)',
+        hairline: 'rgb(var(--vs-hairline) / <alpha-value>)',
+        ink: 'rgb(var(--vs-ink) / <alpha-value>)',
+        muted: 'rgb(var(--vs-muted) / <alpha-value>)',
+        soft: 'rgb(var(--vs-soft) / <alpha-value>)',
+        accent: 'rgb(var(--vs-accent) / <alpha-value>)',
+        'accent-soft': 'rgb(var(--vs-accent-soft) / <alpha-value>)'
       },
       boxShadow: {
-        card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02)',
-        soft: '0 8px 24px -12px rgba(15, 118, 110, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04)',
-        pop: '0 16px 40px -16px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.06)'
+        card: 'var(--vs-shadow-card)',
+        soft: 'var(--vs-shadow-soft)',
+        pop: 'var(--vs-shadow-pop)'
       }
     }
   },

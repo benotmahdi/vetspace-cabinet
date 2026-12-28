@@ -89,7 +89,7 @@ function AppRouter() {
     return (
       <div className="min-h-dvh bg-canvas flex flex-col items-center justify-center gap-3">
         <BrandMark size={52} className="animate-pulse rounded-2xl" />
-        <p className="text-sm font-semibold text-slate-600">Vet Space</p>
+        <p className="text-sm font-semibold text-muted">Vet Space</p>
       </div>
     );
   }
@@ -140,16 +140,16 @@ function AppRouter() {
           <div
             className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-pop border text-xs font-semibold ${
               toast.variant === 'error'
-                ? 'bg-rose-50 border-rose-200 text-rose-800'
+                ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-900/70 text-rose-800 dark:text-rose-300'
                 : toast.variant === 'info'
-                ? 'bg-white border-hairline text-slate-800'
+                ? 'bg-surface border-hairline text-ink'
                 : 'bg-vet-900 border-vet-800 text-white'
             }`}
           >
             {toast.variant === 'error' ? (
               <AlertTriangle className="w-4 h-4 shrink-0" />
             ) : toast.variant === 'info' ? (
-              <Info className="w-4 h-4 shrink-0 text-vet-700" />
+              <Info className="w-4 h-4 shrink-0 text-vet-700 dark:text-vet-400" />
             ) : (
               <CheckCircle2 className="w-4 h-4 shrink-0 text-vet-300" />
             )}

@@ -38,13 +38,13 @@ export function InstallModal({ open, onClose, deferredPrompt, onInstall }) {
       maxWidth="max-w-md"
     >
       <div className="space-y-5">
-        <div className="flex items-center gap-4 p-4 rounded-2xl bg-vet-50/70 border border-vet-100">
+        <div className="flex items-center gap-4 p-4 rounded-2xl bg-accent-soft border border-vet-200 dark:border-vet-800/80 dark:border-vet-800/70">
           <BrandMark size={52} className="shrink-0 shadow-sm rounded-2xl" />
           <div className="min-w-0">
-            <p className="font-bold text-slate-900 text-sm">{t('appName')}</p>
-            <p className="text-xs text-slate-600 mt-0.5">{t('tagline')}</p>
+            <p className="font-bold text-ink text-sm">{t('appName')}</p>
+            <p className="text-xs text-muted mt-0.5">{t('tagline')}</p>
             {standalone && (
-              <span className="vs-badge bg-emerald-100 text-emerald-800 mt-2">
+              <span className="vs-badge bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 mt-2">
                 <Sparkles className="w-3 h-3" /> {t('alreadyInstalled')}
               </span>
             )}
@@ -66,9 +66,9 @@ export function InstallModal({ open, onClose, deferredPrompt, onInstall }) {
         )}
 
         {ios && !standalone && (
-          <div className="rounded-xl border border-hairline bg-slate-50 p-4 space-y-2.5 text-xs text-slate-700">
-            <div className="flex items-center gap-2 font-semibold text-slate-900">
-              <Share className="w-4 h-4 text-vet-700" />
+          <div className="rounded-xl border border-hairline bg-subtle p-4 space-y-2.5 text-xs text-muted">
+            <div className="flex items-center gap-2 font-semibold text-ink">
+              <Share className="w-4 h-4 text-vet-700 dark:text-vet-400" />
               iPhone / iPad (Safari)
             </div>
             <ol className="list-decimal list-inside space-y-1.5 leading-relaxed">
@@ -81,29 +81,29 @@ export function InstallModal({ open, onClose, deferredPrompt, onInstall }) {
 
         {!ios && !standalone && !deferredPrompt && (
           <div className="space-y-2.5">
-            <div className="flex items-start gap-2.5 p-3 rounded-xl border border-hairline bg-slate-50 text-xs text-slate-700">
-              <Smartphone className="w-4 h-4 text-vet-700 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 p-3 rounded-xl border border-hairline bg-subtle text-xs text-muted">
+              <Smartphone className="w-4 h-4 text-vet-700 dark:text-vet-400 shrink-0 mt-0.5" />
               <span>{t('installAndroidHint')}</span>
             </div>
-            <div className="flex items-start gap-2.5 p-3 rounded-xl border border-hairline bg-slate-50 text-xs text-slate-700">
-              <Monitor className="w-4 h-4 text-vet-700 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 p-3 rounded-xl border border-hairline bg-subtle text-xs text-muted">
+              <Monitor className="w-4 h-4 text-vet-700 dark:text-vet-400 shrink-0 mt-0.5" />
               <span>{t('installDesktopHint')}</span>
             </div>
           </div>
         )}
 
         <div className="border-t border-hairline pt-4">
-          <p className="text-xs font-bold text-slate-800 mb-1">{t('shortcutsTitle')}</p>
-          <p className="text-[11px] text-slate-500 mb-3">{t('shortcutsHint')}</p>
+          <p className="text-xs font-bold text-ink mb-1">{t('shortcutsTitle')}</p>
+          <p className="text-[11px] text-soft mb-3">{t('shortcutsHint')}</p>
           <div className="space-y-2">
             {shortcuts.map((sc) => (
               <div
                 key={sc.path}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-hairline bg-white"
+                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-hairline bg-surface"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800">{sc.label}</p>
-                  <p className="text-[11px] text-slate-400 truncate font-mono">{origin}{sc.path}</p>
+                  <p className="text-xs font-semibold text-ink">{sc.label}</p>
+                  <p className="text-[11px] text-soft truncate font-mono">{origin}{sc.path}</p>
                 </div>
                 <button
                   type="button"

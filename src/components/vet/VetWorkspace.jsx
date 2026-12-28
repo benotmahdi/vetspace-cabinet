@@ -64,6 +64,7 @@ export function VetWorkspace({ onOpenInstall }) {
   const [tempC, setTempC] = useState('');
   const [nextVisitDate, setNextVisitDate] = useState('');
   const [itemSearch, setItemSearch] = useState('');
+  const [serviceCatFilter, setServiceCatFilter] = useState('all');
   const [selectedItems, setSelectedItems] = useState([]); // [{ catalogId, qty }]
   const [historyFilter, setHistoryFilter] = useState('all');
   const [patientsSearch, setPatientsSearch] = useState('');
@@ -104,17 +105,23 @@ export function VetWorkspace({ onOpenInstall }) {
     [state?.catalog]
   );
 
+  const serviceCategories = useMemo(
+    () => Array.from(new Set(services.map((s) => s.category))).filter(Boolean),
+    [services]
+  );
+
   const groupedServices = useMemo(() => {
     const q = itemSearch.trim().toLowerCase();
     const map = {};
     for (const s of services) {
+      if (serviceCatFilter !== 'all' && s.category !== serviceCatFilter) continue;
       const display = getItemName(s, lang);
       if (q && !display.toLowerCase().includes(q) && !s.category.toLowerCase().includes(q)) continue;
       if (!map[s.category]) map[s.category] = [];
       map[s.category].push(s);
     }
     return Object.entries(map);
-  }, [services, itemSearch, lang]);
+  }, [services, itemSearch, serviceCatFilter, lang]);
 
   const filteredProducts = useMemo(() => {
     const q = itemSearch.trim().toLowerCase();
@@ -244,11 +251,11 @@ export function VetWorkspace({ onOpenInstall }) {
       {/* TAB 1: NEW ENCOUNTER */}
       {activeTab === 'new' && (
         <div className="space-y-5 pb-28 lg:pb-24">
-          <div className="vs-card p-5 sm:p-6 bg-gradient-to-br from-white to-vet-50/40">
+          <div className="vs-card p-5 sm:p-6 bg-gradient-to-br from-surface to-accent-soft/50">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
-                <h2 className="text-base font-bold text-slate-900">{t('newEncounter')}</h2>
-                <p className="text-xs text-slate-500 mt-0.5">{t('quickEncounterHint')}</p>
+                <h2 className="text-base font-bold text-ink">{t('newEncounter')}</h2>
+                <p className="text-xs text-soft mt-0.5">{t('quickEncounterHint')}</p>
               </div>
               {currentUser?.role !== 'vet' && vets.length > 0 && (
                 <select
@@ -270,7 +277,7 @@ export function VetWorkspace({ onOpenInstall }) {
               <div>
                 <label className="vs-label">{t('selectPatient')} *</label>
                 <div className="relative mb-2">
-                  <Search className="w-4 h-4 text-slate-400 absolute top-3 start-3.5 pointer-events-none" />
+                  <Search className="w-4 h-4 text-soft absolute top-3 start-3.5 pointer-events-none" />
                   <input
                     className="vs-input ps-10"
                     placeholder={t('search')}
@@ -292,13 +299,13 @@ export function VetWorkspace({ onOpenInstall }) {
                         className={`shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-start transition-all ${
                           active
                             ? 'bg-vet-700 text-white border-vet-700 shadow-sm'
-                            : 'bg-white border-hairline hover:border-vet-300 text-slate-800'
+                            : 'bg-surface border-hairline hover:border-vet-300 text-ink'
                         }`}
                       >
                         <PawPrint className={`w-4 h-4 shrink-0 ${active ? 'text-vet-100' : 'text-vet-600'}`} />
                         <div>
                           <p className="text-xs font-bold leading-tight">{p.name}</p>
-                          <p className={`text-[10px] leading-tight mt-0.5 ${active ? 'text-vet-100' : 'text-slate-500'}`}>
+                          <p className={`text-[10px] leading-tight mt-0.5 ${active ? 'text-vet-100' : 'text-soft'}`}>
                             {t(`species_${p.species}`)} • {p.owner?.fullName || '—'}
                           </p>
                         </div>
@@ -313,18 +320,18 @@ export function VetWorkspace({ onOpenInstall }) {
                 onClick={() => setClientModalOpen(true)}
                 className="vs-btn-secondary shrink-0 h-[42px]"
               >
-                <UserPlus className="w-4 h-4 text-vet-700" />
+                <UserPlus className="w-4 h-4 text-vet-700 dark:text-vet-400" />
                 {t('newOwnerPet')}
               </button>
             </div>
 
             {selectedPet && (
-              <div className="mt-3 p-3 rounded-xl bg-white border border-vet-200 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                <span className="font-bold text-vet-900">{selectedPet.name}</span>
-                <span className="text-slate-600">{t(`species_${selectedPet.species}`)} {selectedPet.breed ? `• ${selectedPet.breed}` : ''}</span>
-                <span className="text-slate-600">{selectedPet.owner?.fullName} {selectedPet.owner?.phone ? `(${selectedPet.owner.phone})` : ''}</span>
+              <div className="mt-3 p-3 rounded-xl bg-surface border border-vet-200 dark:border-vet-800 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                <span className="font-bold text-vet-900 dark:text-vet-200">{selectedPet.name}</span>
+                <span className="text-muted">{t(`species_${selectedPet.species}`)} {selectedPet.breed ? `• ${selectedPet.breed}` : ''}</span>
+                <span className="text-muted">{selectedPet.owner?.fullName} {selectedPet.owner?.phone ? `(${selectedPet.owner.phone})` : ''}</span>
                 {selectedPet.allergies && (
-                  <span className="vs-badge bg-rose-50 text-rose-700 border border-rose-200">
+                  <span className="vs-badge bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/70">
                     <AlertTriangle className="w-3 h-3" /> {t('allergies')}: {selectedPet.allergies}
                   </span>
                 )}
@@ -369,7 +376,7 @@ export function VetWorkspace({ onOpenInstall }) {
 
           {/* Catalog search */}
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute top-3 start-3.5 pointer-events-none" />
+            <Search className="w-4 h-4 text-soft absolute top-3 start-3.5 pointer-events-none" />
             <input
               className="vs-input ps-10"
               placeholder={`${t('search')} (${t('services')} / ${t('products')})`}
@@ -381,22 +388,44 @@ export function VetWorkspace({ onOpenInstall }) {
           {/* Services Grouped by Category */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Stethoscope className="w-4 h-4 text-vet-700" />
+              <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+                <Stethoscope className="w-4 h-4 text-vet-700 dark:text-vet-400" />
                 {t('servicesRendered')}
               </h3>
-              <span className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-0.5 inline-flex items-center gap-1 font-semibold">
+              <span className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 rounded-full px-2.5 py-0.5 inline-flex items-center gap-1 font-semibold">
                 <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> {t('commissionable')}
               </span>
             </div>
 
+            {serviceCategories.length > 1 && (
+              <div className="flex items-center gap-2 overflow-x-auto flex-nowrap scrollbar-hide pb-0.5">
+                <button
+                  type="button"
+                  onClick={() => setServiceCatFilter('all')}
+                  className={`vs-chip ${serviceCatFilter === 'all' ? 'vs-chip-active' : 'vs-chip-idle'}`}
+                >
+                  {t('allCategories')}
+                </button>
+                {serviceCategories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setServiceCatFilter(cat)}
+                    className={`vs-chip ${serviceCatFilter === cat ? 'vs-chip-active' : 'vs-chip-idle'}`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {groupedServices.length === 0 ? (
-              <div className="vs-card p-6 text-center text-xs text-slate-400">{t('noData')}</div>
+              <div className="vs-card p-6 text-center text-xs text-soft">{t('noData')}</div>
             ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {groupedServices.map(([category, items]) => (
                 <div key={category} className="vs-card p-4 space-y-2.5">
-                  <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">{category}</h4>
+                  <h4 className="text-xs font-bold text-soft uppercase tracking-wider">{category}</h4>
                   <div className="space-y-2">
                     {items.map((srv) => {
                       const sel = selectedItems.find((i) => i.catalogId === srv.id);
@@ -412,39 +441,39 @@ export function VetWorkspace({ onOpenInstall }) {
                           onClick={() => toggleCatalogItem(srv.id)}
                           className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                             sel
-                              ? 'bg-vet-50 border-vet-500 shadow-sm'
-                              : 'bg-white border-hairline hover:border-vet-300'
+                              ? 'bg-accent-soft border-vet-500 shadow-sm'
+                              : 'bg-surface border-hairline hover:border-vet-300'
                           }`}
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-sm font-semibold text-slate-900">{getItemName(srv, lang)}</span>
+                              <span className="text-sm font-semibold text-ink">{getItemName(srv, lang)}</span>
                               {srv.isCommissionable && (
-                                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full">
+                                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 px-1.5 py-0.5 rounded-full">
                                   <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-500" />
                                   {pct}%
                                 </span>
                               )}
                             </div>
                             {srv.isCommissionable && (
-                              <p className="text-[11px] text-amber-700/90 mt-0.5 tabular-nums">
+                              <p className="text-[11px] text-amber-700 dark:text-amber-300/90 mt-0.5 tabular-nums">
                                 +{formatDzd(commAmt, lang)}
                               </p>
                             )}
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             {sel && (
-                              <div className="flex items-center gap-1 bg-white border border-vet-200 rounded-xl p-1" onClick={(e) => e.stopPropagation()}>
-                                <button type="button" onClick={() => adjustItemQty(srv.id, -1)} className="w-8 h-8 flex items-center justify-center hover:bg-slate-100 rounded-lg">
+                              <div className="flex items-center gap-1 bg-surface border border-vet-200 dark:border-vet-800 rounded-xl p-1" onClick={(e) => e.stopPropagation()}>
+                                <button type="button" onClick={() => adjustItemQty(srv.id, -1)} className="w-8 h-8 flex items-center justify-center hover:bg-subtle rounded-lg">
                                   <Minus className="w-3.5 h-3.5" />
                                 </button>
                                 <span className="text-sm font-bold w-6 text-center tabular-nums">{sel.qty}</span>
-                                <button type="button" onClick={() => adjustItemQty(srv.id, 1)} className="w-8 h-8 flex items-center justify-center hover:bg-slate-100 rounded-lg">
+                                <button type="button" onClick={() => adjustItemQty(srv.id, 1)} className="w-8 h-8 flex items-center justify-center hover:bg-subtle rounded-lg">
                                   <Plus className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             )}
-                            <span className="text-sm font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                            <span className="text-sm font-bold text-ink tabular-nums whitespace-nowrap">
                               {formatDzd(srv.priceDzd, lang)}
                             </span>
                           </div>
@@ -460,12 +489,12 @@ export function VetWorkspace({ onOpenInstall }) {
 
           {/* Optional Medicines / Products */}
           <div className="space-y-3 pt-2">
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Pill className="w-4 h-4 text-blue-600" />
-              {t('medicinesUsed')} <span className="text-xs font-normal text-slate-400">({t('optional')})</span>
+            <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+              <Pill className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              {t('medicinesUsed')} <span className="text-xs font-normal text-soft">({t('optional')})</span>
             </h3>
             {filteredProducts.length === 0 ? (
-              <div className="vs-card p-6 text-center text-xs text-slate-400">{t('noData')}</div>
+              <div className="vs-card p-6 text-center text-xs text-soft">{t('noData')}</div>
             ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {filteredProducts.map((prod) => {
@@ -478,35 +507,35 @@ export function VetWorkspace({ onOpenInstall }) {
                     onClick={() => stock > 0 && toggleCatalogItem(prod.id)}
                     className={`vs-card p-3 flex items-center justify-between gap-2 transition-all ${
                       stock <= 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-blue-300'
-                    } ${sel ? '!bg-blue-50/70 !border-blue-500' : ''}`}
+                    } ${sel ? '!bg-blue-50 dark:!bg-blue-950/50 !border-blue-500' : ''}`}
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate">{getItemName(prod, lang)}</p>
+                      <p className="text-xs font-bold text-ink truncate">{getItemName(prod, lang)}</p>
                       <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                         <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
-                          stock <= 0 ? 'bg-rose-50 text-rose-700' : stock <= prod.minStock ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'
+                          stock <= 0 ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300' : stock <= prod.minStock ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' : 'bg-subtle text-muted'
                         }`}>
                           {stock} {prod.unit}
                         </span>
                         {(exp.status === 'expired' || exp.status === 'critical') && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300">
                             {exp.status === 'expired' ? t('expired') : `${exp.daysLeft}${t('daysLeft')}`}
                           </span>
                         )}
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1 shrink-0">
-                      <span className="text-xs font-bold text-slate-900 tabular-nums">{formatDzd(prod.priceDzd, lang)}</span>
+                      <span className="text-xs font-bold text-ink tabular-nums">{formatDzd(prod.priceDzd, lang)}</span>
                       {sel && (
-                        <div className="flex items-center gap-1 bg-white border border-blue-200 rounded-lg p-0.5" onClick={(e) => e.stopPropagation()}>
-                          <button type="button" onClick={() => adjustItemQty(prod.id, -1)} className="p-0.5 hover:bg-slate-100 rounded">
+                        <div className="flex items-center gap-1 bg-surface border border-blue-200 dark:border-blue-800/70 rounded-lg p-0.5" onClick={(e) => e.stopPropagation()}>
+                          <button type="button" onClick={() => adjustItemQty(prod.id, -1)} className="p-0.5 hover:bg-subtle rounded">
                             <Minus className="w-3 h-3" />
                           </button>
                           <span className="text-[11px] font-bold w-4 text-center tabular-nums">{sel.qty}</span>
                           <button
                             type="button"
                             onClick={() => sel.qty < stock && adjustItemQty(prod.id, 1)}
-                            className="p-0.5 hover:bg-slate-100 rounded"
+                            className="p-0.5 hover:bg-subtle rounded"
                           >
                             <Plus className="w-3 h-3" />
                           </button>
@@ -521,16 +550,16 @@ export function VetWorkspace({ onOpenInstall }) {
           </div>
 
           {/* Sticky Bottom Checkout Action Bar — clear spacing above taller phone bottom nav */}
-          <div className="fixed lg:sticky bottom-[82px] lg:bottom-4 inset-x-3 lg:inset-x-auto z-20 vs-card p-4 sm:px-5 shadow-pop border-vet-200 flex items-center justify-between gap-3 bg-white/95 backdrop-blur">
+          <div className="fixed lg:sticky bottom-[82px] lg:bottom-4 inset-x-3 lg:inset-x-auto z-20 vs-card p-4 sm:px-5 shadow-pop border-vet-200 dark:border-vet-800 flex items-center justify-between gap-3 bg-surface/95 backdrop-blur">
             <div className="min-w-0 flex items-center gap-4">
               <div>
-                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{t('netTotal')} ({liveSummary.count})</p>
-                <p className="text-lg font-extrabold text-slate-900 tabular-nums">{formatDzd(liveSummary.totalDzd, lang)}</p>
+                <p className="text-[10px] font-semibold text-soft uppercase tracking-wider">{t('netTotal')} ({liveSummary.count})</p>
+                <p className="text-lg font-extrabold text-ink tabular-nums">{formatDzd(liveSummary.totalDzd, lang)}</p>
               </div>
               {liveSummary.totalCommDzd > 0 && (
                 <div className="border-s border-hairline ps-4 hidden sm:block">
-                  <p className="text-[10px] font-semibold text-amber-600 uppercase tracking-wider">{t('estCommission')}</p>
-                  <p className="text-sm font-bold text-amber-700 tabular-nums">+{formatDzd(liveSummary.totalCommDzd, lang)}</p>
+                  <p className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">{t('estCommission')}</p>
+                  <p className="text-sm font-bold text-amber-700 dark:text-amber-300 tabular-nums">+{formatDzd(liveSummary.totalCommDzd, lang)}</p>
                 </div>
               )}
             </div>
@@ -559,7 +588,7 @@ export function VetWorkspace({ onOpenInstall }) {
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                   historyFilter === f
                     ? 'bg-vet-700 text-white border-vet-700'
-                    : 'bg-white text-slate-600 border-hairline hover:bg-slate-50'
+                    : 'bg-surface text-muted border-hairline hover:bg-subtle'
                 }`}
               >
                 {f === 'all' ? t('allItems') : t(`status_${f}`)}
@@ -569,7 +598,7 @@ export function VetWorkspace({ onOpenInstall }) {
 
           <div className="space-y-3">
             {myEncounters.length === 0 ? (
-              <div className="vs-card p-10 text-center text-sm text-slate-400">{t('noData')}</div>
+              <div className="vs-card p-10 text-center text-sm text-soft">{t('noData')}</div>
             ) : (
               myEncounters.map((enc) => {
                 const pet = state.pets.find((p) => p.id === enc.petId);
@@ -578,22 +607,22 @@ export function VetWorkspace({ onOpenInstall }) {
                   <div key={enc.id} className="vs-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-xs font-bold text-slate-500">{enc.code}</span>
-                        <span className="font-bold text-sm text-slate-900">{pet?.name || '—'}</span>
-                        <span className="text-xs text-slate-500">({owner?.fullName || '—'})</span>
+                        <span className="font-mono text-xs font-bold text-soft">{enc.code}</span>
+                        <span className="font-bold text-sm text-ink">{pet?.name || '—'}</span>
+                        <span className="text-xs text-soft">({owner?.fullName || '—'})</span>
                         <span className={`vs-badge ${
-                          enc.status === 'paid' ? 'bg-emerald-50 text-emerald-700' :
-                          enc.status === 'pending' ? 'bg-amber-50 text-amber-700' :
-                          enc.status === 'partial' ? 'bg-blue-50 text-blue-700' :
-                          'bg-slate-100 text-slate-500'
+                          enc.status === 'paid' ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' :
+                          enc.status === 'pending' ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' :
+                          enc.status === 'partial' ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300' :
+                          'bg-subtle text-soft'
                         }`}>
                           {t(`status_${enc.status}`)}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400">{formatDateTime(enc.createdAt, lang)}</p>
+                      <p className="text-[11px] text-soft">{formatDateTime(enc.createdAt, lang)}</p>
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {(enc.items || []).map((it, idx) => (
-                          <span key={idx} className="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg">
+                          <span key={idx} className="text-[11px] bg-subtle text-muted px-2 py-0.5 rounded-lg">
                             {it.name} ×{it.qty}
                           </span>
                         ))}
@@ -601,9 +630,9 @@ export function VetWorkspace({ onOpenInstall }) {
                     </div>
                     <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
                       <div className="text-end">
-                        <p className="text-base font-extrabold text-slate-900 tabular-nums">{formatDzd(enc.totalDzd, lang)}</p>
+                        <p className="text-base font-extrabold text-ink tabular-nums">{formatDzd(enc.totalDzd, lang)}</p>
                         {enc.totalCommissionDzd > 0 && (
-                          <p className="text-xs font-semibold text-amber-700 tabular-nums">
+                          <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                             {t('estCommission')}: +{formatDzd(enc.totalCommissionDzd, lang)}
                           </p>
                         )}
@@ -631,7 +660,7 @@ export function VetWorkspace({ onOpenInstall }) {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute top-3 start-3.5" />
+              <Search className="w-4 h-4 text-soft absolute top-3 start-3.5" />
               <input
                 className="vs-input ps-10"
                 placeholder={t('search')}
@@ -656,16 +685,16 @@ export function VetWorkspace({ onOpenInstall }) {
                   <div key={pet.id} className="vs-card p-4 flex flex-col gap-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-bold text-slate-900">{pet.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="font-bold text-ink">{pet.name}</p>
+                        <p className="text-xs text-soft">
                           {t(`species_${pet.species}`)} {pet.breed ? `• ${pet.breed}` : ''} {pet.weightKg ? `• ${pet.weightKg} kg` : ''}
                         </p>
-                        <p className="text-xs text-slate-600 mt-1">{pet.owner?.fullName} {pet.owner?.phone ? `• ${pet.owner.phone}` : ''}</p>
+                        <p className="text-xs text-muted mt-1">{pet.owner?.fullName} {pet.owner?.phone ? `• ${pet.owner.phone}` : ''}</p>
                       </div>
-                      <span className="vs-badge bg-vet-50 text-vet-800">{visits}</span>
+                      <span className="vs-badge bg-accent-soft text-vet-800 dark:text-vet-300">{visits}</span>
                     </div>
                     {pet.allergies && (
-                      <span className="vs-badge bg-rose-50 text-rose-700 w-fit">
+                      <span className="vs-badge bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 w-fit">
                         <AlertTriangle className="w-3 h-3" /> {pet.allergies}
                       </span>
                     )}
@@ -705,7 +734,7 @@ export function VetWorkspace({ onOpenInstall }) {
             </button>
           </div>
           {queueItems.length === 0 ? (
-            <div className="vs-card p-10 text-center text-sm text-slate-400">{t('emptyQueue')}</div>
+            <div className="vs-card p-10 text-center text-sm text-soft">{t('emptyQueue')}</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {queueItems.map((apt) => {
@@ -715,13 +744,13 @@ export function VetWorkspace({ onOpenInstall }) {
                   <div key={apt.id} className="vs-card p-4 flex items-center justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-slate-900">{pet?.name || '—'}</span>
-                        <span className={`vs-badge ${apt.status === 'waiting' ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-700'}`}>
+                        <span className="font-bold text-ink">{pet?.name || '—'}</span>
+                        <span className={`vs-badge ${apt.status === 'waiting' ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' : 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300'}`}>
                           {t(`status_${apt.status}`)}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-600">{owner?.fullName} • {apt.reason}</p>
-                      <p className="text-[11px] text-slate-400">{formatDate(apt.scheduledAt, lang)}</p>
+                      <p className="text-xs text-muted">{owner?.fullName} • {apt.reason}</p>
+                      <p className="text-[11px] text-soft">{formatDate(apt.scheduledAt, lang)}</p>
                     </div>
                     <button
                       type="button"
@@ -754,7 +783,7 @@ export function VetWorkspace({ onOpenInstall }) {
                 type="button"
                 onClick={() => setCommPeriod(p)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-                  commPeriod === p ? 'bg-vet-700 text-white border-vet-700' : 'bg-white text-slate-600 border-hairline'
+                  commPeriod === p ? 'bg-vet-700 text-white border-vet-700' : 'bg-surface text-muted border-hairline'
                 }`}
               >
                 {p === 'today' ? t('today') : p === '7d' ? t('days7') : p === 'month' ? t('thisMonth') : t('allTime')}
@@ -764,22 +793,22 @@ export function VetWorkspace({ onOpenInstall }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div className="vs-card p-4">
-              <p className="text-xs text-slate-500 font-medium">{t('grossServices')}</p>
-              <p className="text-xl font-extrabold text-slate-900 mt-1 tabular-nums">{formatDzd(commSummary.grossServicesDzd, lang)}</p>
+              <p className="text-xs text-soft font-medium">{t('grossServices')}</p>
+              <p className="text-xl font-extrabold text-ink mt-1 tabular-nums">{formatDzd(commSummary.grossServicesDzd, lang)}</p>
             </div>
             <div className="vs-card p-4">
-              <p className="text-xs text-amber-700 font-medium">{t('earned')}</p>
-              <p className="text-xl font-extrabold text-amber-700 mt-1 tabular-nums">{formatDzd(commSummary.earnedCommissionDzd, lang)}</p>
+              <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">{t('earned')}</p>
+              <p className="text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-1 tabular-nums">{formatDzd(commSummary.earnedCommissionDzd, lang)}</p>
             </div>
             <div className="vs-card p-4">
-              <p className="text-xs text-emerald-700 font-medium">{t('paidOut')}</p>
-              <p className="text-xl font-extrabold text-emerald-700 mt-1 tabular-nums">{formatDzd(commSummary.lifetimePaidDzd, lang)}</p>
+              <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">{t('paidOut')}</p>
+              <p className="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1 tabular-nums">{formatDzd(commSummary.lifetimePaidDzd, lang)}</p>
             </div>
-            <div className="vs-card p-4 bg-vet-50/50 border-vet-200">
-              <p className="text-xs text-vet-800 font-semibold">{t('dueToPay')}</p>
-              <p className="text-xl font-extrabold text-vet-900 mt-1 tabular-nums">{formatDzd(commSummary.balanceDueDzd, lang)}</p>
+            <div className="vs-card p-4 bg-accent-soft border-vet-200 dark:border-vet-800">
+              <p className="text-xs text-vet-800 dark:text-vet-300 font-semibold">{t('dueToPay')}</p>
+              <p className="text-xl font-extrabold text-vet-900 dark:text-vet-200 mt-1 tabular-nums">{formatDzd(commSummary.balanceDueDzd, lang)}</p>
               {commSummary.pendingCommissionDzd > 0 && (
-                <p className="text-[11px] text-amber-700 mt-1 tabular-nums">
+                <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-1 tabular-nums">
                   + {formatDzd(commSummary.pendingCommissionDzd, lang)} ({t('pendingCheckout')})
                 </p>
               )}
@@ -787,20 +816,20 @@ export function VetWorkspace({ onOpenInstall }) {
           </div>
 
           <div className="vs-card p-4">
-            <h3 className="text-sm font-bold text-slate-900 mb-3">{t('payoutHistory')}</h3>
+            <h3 className="text-sm font-bold text-ink mb-3">{t('payoutHistory')}</h3>
             <div className="divide-y divide-hairline">
               {state.commissionPayouts.filter((p) => p.vetId === activeVet.id).length === 0 ? (
-                <p className="text-xs text-slate-400 py-4 text-center">{t('noData')}</p>
+                <p className="text-xs text-soft py-4 text-center">{t('noData')}</p>
               ) : (
                 state.commissionPayouts
                   .filter((p) => p.vetId === activeVet.id)
                   .map((p) => (
                     <div key={p.id} className="py-3 flex items-center justify-between text-sm">
                       <div>
-                        <p className="font-semibold text-slate-800">{p.periodLabel || t(`method_${p.method}`)}</p>
-                        <p className="text-xs text-slate-400">{formatDateTime(p.createdAt, lang)} {p.note ? `• ${p.note}` : ''}</p>
+                        <p className="font-semibold text-ink">{p.periodLabel || t(`method_${p.method}`)}</p>
+                        <p className="text-xs text-soft">{formatDateTime(p.createdAt, lang)} {p.note ? `• ${p.note}` : ''}</p>
                       </div>
-                      <span className="font-bold text-emerald-700 tabular-nums">+{formatDzd(p.amountDzd, lang)}</span>
+                      <span className="font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">+{formatDzd(p.amountDzd, lang)}</span>
                     </div>
                   ))
               )}
@@ -833,25 +862,25 @@ export function VetWorkspace({ onOpenInstall }) {
         {detailPet && (
           <div className="space-y-4">
             {detailPet.allergies && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold">
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/70 text-xs text-rose-700 dark:text-rose-300 font-semibold">
                 {t('allergies')}: {detailPet.allergies}
               </div>
             )}
             <div className="space-y-2.5">
               {detailEncounters.length === 0 ? (
-                <p className="text-xs text-slate-400 text-center py-6">{t('noData')}</p>
+                <p className="text-xs text-soft text-center py-6">{t('noData')}</p>
               ) : (
                 detailEncounters.map((e) => (
-                  <div key={e.id} className="p-3 rounded-xl border border-hairline bg-slate-50/70 space-y-1 text-xs">
+                  <div key={e.id} className="p-3 rounded-xl border border-hairline bg-subtle/70 space-y-1 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-900">{e.code} • {formatDate(e.createdAt, lang)}</span>
+                      <span className="font-bold text-ink">{e.code} • {formatDate(e.createdAt, lang)}</span>
                       <span className="font-bold tabular-nums">{formatDzd(e.totalDzd, lang)}</span>
                     </div>
-                    {e.diagnosis && <p className="text-slate-700">{t('diagnosis')}: {e.diagnosis}</p>}
-                    {e.treatmentNotes && <p className="text-slate-600">{t('treatmentNotes')}: {e.treatmentNotes}</p>}
+                    {e.diagnosis && <p className="text-muted">{t('diagnosis')}: {e.diagnosis}</p>}
+                    {e.treatmentNotes && <p className="text-muted">{t('treatmentNotes')}: {e.treatmentNotes}</p>}
                     <div className="flex flex-wrap gap-1 pt-1">
                       {(e.items || []).map((i, idx) => (
-                        <span key={idx} className="bg-white border border-hairline px-2 py-0.5 rounded-lg text-[10px]">
+                        <span key={idx} className="bg-surface border border-hairline px-2 py-0.5 rounded-lg text-[10px]">
                           {i.name} ×{i.qty}
                         </span>
                       ))}

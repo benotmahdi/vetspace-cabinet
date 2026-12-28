@@ -91,8 +91,8 @@ export function QuickClientModal({ open, onClose, onCreated, requirePet = false,
         </div>
 
         <div className="pt-3 border-t border-hairline">
-          <p className="text-xs font-bold text-vet-800 mb-3">
-            {t('petName')} {!requirePet && <span className="font-normal text-slate-400">({t('optional')})</span>}
+          <p className="text-xs font-bold text-vet-800 dark:text-vet-300 mb-3">
+            {t('petName')} {!requirePet && <span className="font-normal text-soft">({t('optional')})</span>}
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2 sm:col-span-1">

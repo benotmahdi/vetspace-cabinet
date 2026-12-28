@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Download, ShieldCheck } from 'lucide-react';
 import { BrandMark } from './BrandMark.jsx';
+import { ThemeSwitcher } from './Selectors.jsx';
 import { LANGUAGES } from '../../utils/i18n.js';
 import { useApp } from '../../data/store.jsx';
 import { isStandalonePwa } from '../../utils/pwa.js';
@@ -10,7 +11,7 @@ import { isStandalonePwa } from '../../utils/pwa.js';
  * Mobile-first spacious layout for Android & iPhone (no horizontal crowding, 16px inputs).
  */
 export function SetupPage({ onComplete, onOpenInstall }) {
-  const { lang, setLang, t, actions } = useApp();
+  const { lang, setLang, themeMode, setThemeMode, t, actions } = useApp();
   const [branchName, setBranchName] = useState('');
   const [branchCode, setBranchCode] = useState('MAIN');
   const [fullName, setFullName] = useState('');
@@ -96,12 +97,15 @@ export function SetupPage({ onComplete, onOpenInstall }) {
         <div className="flex items-center gap-2.5 min-w-0">
           <BrandMark size={34} className="shrink-0" />
           <div className="min-w-0">
-            <p className="font-bold text-slate-900 text-sm tracking-tight truncate">{t('appName')}</p>
-            <p className="text-[11px] text-slate-500 hidden sm:block truncate">{t('tagline')}</p>
+            <p className="font-bold text-ink text-sm tracking-tight truncate">{t('appName')}</p>
+            <p className="text-[11px] text-soft hidden sm:block truncate">{t('tagline')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center bg-white rounded-xl p-0.5 border border-hairline shadow-card">
+          <div className="hidden sm:block">
+            <ThemeSwitcher mode={themeMode} onChange={setThemeMode} lang={lang} />
+          </div>
+          <div className="flex items-center bg-surface rounded-xl p-0.5 border border-hairline shadow-card">
             {LANGUAGES.map((l) => (
               <button
                 key={l.code}
@@ -109,7 +113,7 @@ export function SetupPage({ onComplete, onOpenInstall }) {
                 aria-pressed={lang === l.code}
                 onClick={() => setLang(l.code)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors min-h-[34px] ${
-                  lang === l.code ? 'bg-vet-700 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                  lang === l.code ? 'bg-vet-700 dark:bg-vet-500 text-white dark:text-slate-950 shadow-sm' : 'text-soft hover:text-ink'
                 }`}
               >
                 {l.label}
@@ -135,12 +139,12 @@ export function SetupPage({ onComplete, onOpenInstall }) {
           <div className="text-center space-y-2.5">
             <BrandMark size={56} className="mx-auto rounded-2xl shadow-sm" />
             <div>
-              <span className="vs-badge bg-vet-50 text-vet-800 border border-vet-100">
+              <span className="vs-badge bg-accent-soft text-vet-800 dark:text-vet-300 border border-vet-200 dark:border-vet-800">
                 <ShieldCheck className="w-3.5 h-3.5" /> Clean Production Start
               </span>
             </div>
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">{labels.heading}</h1>
-            <p className="text-sm text-slate-500 leading-relaxed">{labels.desc}</p>
+            <h1 className="text-2xl font-extrabold text-ink tracking-tight">{labels.heading}</h1>
+            <p className="text-sm text-soft leading-relaxed">{labels.desc}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">

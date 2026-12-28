@@ -23,6 +23,7 @@ import {
 } from '../utils/logic.js';
 import { createTranslator, getDir } from '../utils/i18n.js';
 import { playChime, showBrowserNotification } from '../utils/pwa.js';
+import { applyTheme, getSavedThemeMode, resolveTheme } from '../utils/theme.js';
 
 const LEGACY_KEYS = ['vetspace_state_v1', 'vetspace_session_v1'];
 const STORAGE_KEY = 'vetspace_state_prod_v1';
@@ -65,6 +66,8 @@ export function AppProvider({ children }) {
       return true;
     }
   });
+  const [themeMode, setThemeModeState] = useState(() => getSavedThemeMode());
+  const [resolvedTheme, setResolvedTheme] = useState(() => resolveTheme(getSavedThemeMode()));
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const channelRef = useRef(null);
@@ -86,6 +89,21 @@ export function AppProvider({ children }) {
   const setLang = useCallback((nextLang) => {
     if (['fr', 'ar', 'en'].includes(nextLang)) setLangState(nextLang);
   }, []);
+
+  const setThemeMode = useCallback((nextMode) => {
+    if (!['system', 'light', 'dark'].includes(nextMode)) return;
+    setThemeModeState(nextMode);
+    setResolvedTheme(applyTheme(nextMode));
+  }, []);
+
+  useEffect(() => {
+    setResolvedTheme(applyTheme(themeMode));
+    if (themeMode !== 'system' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setResolvedTheme(applyTheme('system'));
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, [themeMode]);
 
   const toggleSound = useCallback(() => {
     setSoundEnabledState((prev) => {
@@ -1338,6 +1356,9 @@ export function AppProvider({ children }) {
       lang,
       setLang,
       dir: getDir(lang),
+      themeMode,
+      setThemeMode,
+      resolvedTheme,
       t,
       soundEnabled,
       toggleSound,
@@ -1345,7 +1366,7 @@ export function AppProvider({ children }) {
       notifyToast,
       actions
     }),
-    [actions, currentUser, lang, loading, needsSetup, notifyToast, setLang, soundEnabled, state, t, toast, toggleSound]
+    [actions, currentUser, lang, loading, needsSetup, notifyToast, resolvedTheme, setLang, setThemeMode, soundEnabled, state, t, themeMode, toast, toggleSound]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

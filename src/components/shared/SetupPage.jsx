@@ -1,0 +1,226 @@
+import React, { useState } from 'react';
+import { ArrowRight, Download, ShieldCheck } from 'lucide-react';
+import { BrandMark } from './BrandMark.jsx';
+import { LANGUAGES } from '../../utils/i18n.js';
+import { useApp } from '../../data/store.jsx';
+import { isStandalonePwa } from '../../utils/pwa.js';
+
+/**
+ * Clean first-run setup screen when running standalone with zero test data.
+ * Creates the real main branch and real Admin account — no demo data created.
+ */
+export function SetupPage({ onComplete, onOpenInstall }) {
+  const { lang, setLang, t, actions } = useApp();
+  const [branchName, setBranchName] = useState('');
+  const [branchCode, setBranchCode] = useState('MAIN');
+  const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('admin');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const standalone = isStandalonePwa();
+
+  const labels = {
+    fr: {
+      heading: 'Initialiser Vet Space',
+      desc: 'Base propre sans données de test. Créez votre cabinet principal et votre compte Administrateur.',
+      branchLabel: 'Nom de votre cabinet / pharmacie',
+      branchPlaceholder: 'ex: Cabinet Vétérinaire El Amal',
+      codeLabel: 'Code court',
+      adminLabel: 'Nom complet (Admin)',
+      adminPlaceholder: 'ex: Dr. Ahmed',
+      confirmLabel: 'Confirmer le mot de passe',
+      pwMismatch: 'Les mots de passe ne correspondent pas.',
+      pwShort: 'Le mot de passe doit contenir au moins 6 caractères.',
+      submit: 'Créer mon espace'
+    },
+    ar: {
+      heading: 'تهيئة Vet Space',
+      desc: 'قاعدة بيانات نظيفة بدون بيانات تجريبية. أنشئ عيادتك الرئيسية وحساب المدير.',
+      branchLabel: 'اسم العيادة / الصيدلية',
+      branchPlaceholder: 'مثال: عيادة الأمل البيطرية',
+      codeLabel: 'الرمز المختصر',
+      adminLabel: 'الاسم الكامل (المدير)',
+      adminPlaceholder: 'مثال: د. أحمد',
+      confirmLabel: 'تأكيد كلمة المرور',
+      pwMismatch: 'كلمتا المرور غير متطابقتين.',
+      pwShort: 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.',
+      submit: 'إنشاء المساحة'
+    },
+    en: {
+      heading: 'Set Up Vet Space',
+      desc: 'Clean database with zero test data. Create your main clinic branch and Admin account.',
+      branchLabel: 'Clinic / Pharmacy Name',
+      branchPlaceholder: 'e.g. Vet Space Main Clinic',
+      codeLabel: 'Short Code',
+      adminLabel: 'Admin Full Name',
+      adminPlaceholder: 'e.g. Dr. Ahmed',
+      confirmLabel: 'Confirm Password',
+      pwMismatch: 'Passwords do not match.',
+      pwShort: 'Password must be at least 6 characters.',
+      submit: 'Create Workspace'
+    }
+  }[lang] || {};
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (password.length < 6) {
+      setError(labels.pwShort);
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError(labels.pwMismatch);
+      return;
+    }
+    setBusy(true);
+    const res = await actions.initializeCleanWorkspace({
+      branchName,
+      branchCode,
+      fullName,
+      username,
+      password
+    });
+    setBusy(false);
+    if (!res?.ok) {
+      setError(res?.error || 'Setup error');
+      return;
+    }
+    onComplete?.(res.user);
+  };
+
+  return (
+    <div className="min-h-dvh bg-canvas flex flex-col">
+      <header className="px-5 py-4 flex items-center justify-between max-w-6xl w-full mx-auto">
+        <div className="flex items-center gap-2.5">
+          <BrandMark size={34} />
+          <div>
+            <p className="font-bold text-slate-900 text-sm tracking-tight">{t('appName')}</p>
+            <p className="text-[11px] text-slate-500">{t('tagline')}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center bg-white rounded-xl p-0.5 border border-hairline shadow-card">
+            {LANGUAGES.map((l) => (
+              <button
+                key={l.code}
+                type="button"
+                aria-pressed={lang === l.code}
+                onClick={() => setLang(l.code)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                  lang === l.code ? 'bg-vet-700 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+          {!standalone && (
+            <button type="button" onClick={onOpenInstall} className="vs-btn-secondary py-2 px-3 text-xs">
+              <Download className="w-3.5 h-3.5 text-vet-700" />
+              <span className="hidden sm:inline">{t('installApp')}</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center px-4 py-8">
+        <div className="vs-card w-full max-w-lg p-7 sm:p-8 shadow-soft space-y-6">
+          <div className="text-center space-y-2">
+            <BrandMark size={54} className="mx-auto rounded-2xl shadow-sm" />
+            <span className="vs-badge bg-vet-50 text-vet-800 border border-vet-100 mx-auto">
+              <ShieldCheck className="w-3.5 h-3.5" /> Clean Production Start
+            </span>
+            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">{labels.heading}</h1>
+            <p className="text-sm text-slate-500 leading-relaxed">{labels.desc}</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="sm:col-span-2 grid grid-cols-3 gap-3">
+              <div className="col-span-2">
+                <label className="vs-label">{labels.branchLabel} *</label>
+                <input
+                  className="vs-input"
+                  value={branchName}
+                  onChange={(e) => setBranchName(e.target.value)}
+                  placeholder={labels.branchPlaceholder}
+                  required
+                  autoFocus
+                />
+              </div>
+              <div>
+                <label className="vs-label">{labels.codeLabel}</label>
+                <input
+                  className="vs-input font-mono uppercase"
+                  value={branchCode}
+                  onChange={(e) => setBranchCode(e.target.value.toUpperCase().slice(0, 6))}
+                  placeholder="MAIN"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="vs-label">{labels.adminLabel} *</label>
+              <input
+                className="vs-input"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder={labels.adminPlaceholder}
+                required
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="vs-label">{t('username')} *</label>
+              <input
+                className="vs-input font-mono"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="vs-label">{t('password')} *</label>
+              <input
+                type="password"
+                minLength={6}
+                className="vs-input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+                required
+              />
+            </div>
+            <div>
+              <label className="vs-label">{labels.confirmLabel} *</label>
+              <input
+                type="password"
+                minLength={6}
+                className="vs-input"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                autoComplete="new-password"
+                required
+              />
+            </div>
+
+            {error && (
+              <p className="sm:col-span-2 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+                {error}
+              </p>
+            )}
+
+            <button type="submit" disabled={busy} className="sm:col-span-2 vs-btn-primary w-full py-3 mt-1">
+              <span>{labels.submit}</span>
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+            </button>
+          </form>
+        </div>
+      </main>
+    </div>
+  );
+}
